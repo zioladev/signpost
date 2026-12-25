@@ -5,7 +5,7 @@
   "description": "A stateless capability resolver for WebMCP.",
   "scripts": {
     "dev": "node dev-server.mjs",
-    "test": "node verify.mjs && node test-dashboard.mjs && node test-evidence.mjs && node --test test-mcp-resolution.mjs",
+    "test": "node verify.mjs && node test-dashboard.mjs && node test-evidence.mjs && node --test test-mcp-resolution.mjs test-agent.mjs",
     "test:browser": "node verify-browser.mjs"
   },
   "devDependencies": {

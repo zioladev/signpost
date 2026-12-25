@@ -9,7 +9,8 @@ const providers = require('./api/providers.js');
 const declaration = require('./api/declaration.js');
 const files = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
-  ['/retrieve.js', ['retrieve.js', 'text/javascript']],
+  ...['retrieve.js', 'webmcp.js', 'agent.js', 'scripted.js', 'panel.js'].map((f) => [`/${f}`, [f, 'text/javascript']]),
+  ['/signpost.css', ['signpost.css', 'text/css']],
   ['/about.html', ['about.html', 'text/html']],
   ['/dashboard.html', ['dashboard.html', 'text/html']],
   ['/dashboard-logic.js', ['dashboard-logic.js', 'text/javascript']],

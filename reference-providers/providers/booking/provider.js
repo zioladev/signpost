@@ -15,7 +15,8 @@ import { guardExecution } from './kit/execution-gate.js';
 import { mountAuthorizePanel, announcePending } from './kit/authorize-panel.js';
 import { makeBrowserWaiter } from './kit/await-authorization.js';
 import { emitEvidence, setEvidenceContext } from './kit/evidence.js';
-import { SERVICES, SLOTS, bookingMaterialTerms, money } from './material-terms.js';
+import { SERVICES, bookingMaterialTerms, money } from './material-terms.js';
+import { SLOTS, openTimes, firstOpening } from './calendar.js';
 
 const PROVIDER_ID = (location.host || 'booking').toLowerCase();
 const ACTION = 'book_appointment';
@@ -23,12 +24,16 @@ const DEMO = 'Demo — no real appointment is booked and no payment is taken.';
 
 setEvidenceContext({ surface_url: location.origin, lsKey: 'signpost.booking.evidence.v1' });
 const authority = createAuthority();
-mountAuthorizePanel({ authority });
+mountAuthorizePanel({ authority, text: { title: 'Hold this chair?', approve: 'Yes, book it' } });
 
 // AWAIT/RESUME: the single book_appointment call parks here while authorization
 // occurs on the page, then resumes through the same exact-term revalidation. The
 // waiter never executes; the parked invocation does, via the gate's single-use claim.
-const waitForAuthorization = makeBrowserWaiter({ authority, timeoutMs: 45000 });
+const waitForAuthorization = makeBrowserWaiter({ authority, timeoutMs: 90000 });
+
+// Tell this page's own markup what just happened (the ticket, the circled slot). Display
+// only: nothing here decides or executes anything.
+const show = (detail) => window.dispatchEvent(new CustomEvent('shop:activity', { detail }));
 
 // ── MUTATION FUNCTION — the only place a mock booking is created ──────────────
 function recordBooking(terms) {
@@ -46,16 +51,22 @@ const tools = [
   { name: 'read_services',
     description: 'Read bookable services (ids, names, durations, prices). Read-only.',
     inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
     async execute() {
+      show({ tool: 'read_services' });
       return wrap({ provider: PROVIDER_ID, currency: 'USD', demo: true,
         services: Object.entries(SERVICES).map(([id, v]) => ({ id, name: v.name, duration_min: v.duration_min, price: money(v.price_cents) })) });
     } },
 
   { name: 'find_available_appointment',
-    description: 'List available times for a service on a date. Read-only; nothing is booked. Provide `date` (YYYY-MM-DD).',
-    inputSchema: { type: 'object', properties: { service: { type: 'string', enum: Object.keys(SERVICES) }, date: { type: 'string', description: 'YYYY-MM-DD' } }, required: ['date'] },
-    async execute({ service, date }) {
-      return wrap({ provider: PROVIDER_ID, service: service || 'haircut', date, available_times: SLOTS, book_tool: ACTION });
+    description: 'List available times for a service. Read-only; nothing is booked. Leave out `date` to get the earliest day with an opening, or pass one (YYYY-MM-DD).',
+    inputSchema: { type: 'object', properties: { service: { type: 'string', enum: Object.keys(SERVICES) }, date: { type: 'string', description: 'YYYY-MM-DD' } } },
+    annotations: { readOnlyHint: true },
+    async execute({ service, date } = {}) {
+      const day = date || firstOpening();
+      const times = openTimes(day);
+      show({ tool: 'find_available_appointment', date: day, times });
+      return wrap({ provider: PROVIDER_ID, service: service || 'haircut', date: day, available_times: times, book_tool: ACTION });
     } },
 
   { name: ACTION,
@@ -72,8 +83,12 @@ const tools = [
       time: { type: 'string', description: 'HH:MM (24h), e.g. 10:00', enum: SLOTS },
       stylist: { type: 'string', default: 'standard' },
     }, required: ['date', 'time'] },
-    async execute(args) {
+    annotations: { consequentialHint: true },
+    async execute(args, { signal } = {}) {
       let terms;
+      if (!openTimes(args.date).includes(args.time)) {
+        return wrap({ error: `${args.date} ${args.time} is not open`, first_opening: firstOpening(), available_times: openTimes(args.date) });
+      }
       try { terms = bookingMaterialTerms({ service: args.service || 'haircut', date: args.date, time: args.time, stylist: args.stylist }); }
       catch (e) { return wrap({ error: String((e && e.message) || e), services: Object.keys(SERVICES) }); }
 
@@ -92,7 +107,7 @@ const tools = [
         authority,
         emit: emitEvidence,
         mutate: async () => recordBooking(terms),
-        awaitAuthorization: { waitFor: waitForAuthorization },
+        awaitAuthorization: { waitFor: waitForAuthorization, signal },
       });
 
       if (!outcome.executed) {
@@ -102,6 +117,7 @@ const tools = [
       }
 
       const b = outcome.result;
+      show({ tool: ACTION, id: b.id, name: SERVICES[b.service].name, date: b.date, time: b.time, total: money(b.total_cents) });
       return wrap({ status: 'confirmed', booked: true, demo: true, booking_number: b.id,
         service: b.service, date: b.date, time: b.time, total: money(b.total_cents), note: DEMO });
     } },

@@ -20,7 +20,11 @@ const { chromium } = require('playwright');
 const root = dirname(fileURLToPath(import.meta.url));
 
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const retrieveJs = readFileSync(join(root, 'retrieve.js'), 'utf8');
+// Everything index.html loads from its own origin.
+const STATIC = new Map([
+  ...['retrieve.js', 'webmcp.js', 'agent.js', 'scripted.js', 'panel.js'].map((f) => [f, 'text/javascript']),
+  ['signpost.css', 'text/css'],
+].map(([f, type]) => [`/${f}`, [type, readFileSync(join(root, f), 'utf8')]]));
 const cafeDecl = readFileSync(join(root, 'fixtures', 'deckhouse.json'), 'utf8');
 const salonDecl = readFileSync(join(root, 'fixtures', 'chairandcomb.json'), 'utf8');
 const paletteDecl = readFileSync(join(root, 'fixtures', 'hexregistry.json'), 'utf8');
@@ -61,9 +65,7 @@ const server = http.createServer((req, res) => {
     return send(res, 'text/html', html);
   }
 
-  if (req.url.startsWith('/retrieve.js')) {
-    return send(res, 'text/javascript', retrieveJs);
-  }
+  if (STATIC.has(req.url)) return send(res, ...STATIC.get(req.url));
 
   res.statusCode = 404;
   res.end('not found');

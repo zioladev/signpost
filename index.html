@@ -3,121 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signpost — capability discovery for WebMCP agents</title>
-<meta name="description" content="Signpost points WebMCP agents to the sites that can do what they need. The agent decides what comes next.">
+<title>Signpost: one request, many sites</title>
+<meta name="description" content="Give an agent one request and watch it find the right sites and use them. A working WebMCP reference you can try in any browser.">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&family=Barlow+Condensed:wght@600&family=Londrina+Solid&family=Syne:wght@600;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/signpost.css">
 <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
-<style>
-  :root{
-    --bg:#0c0b0a; --ink:#f4efe6; --dim:rgba(244,239,230,.62); --faint:rgba(244,239,230,.4);
-    --line:rgba(244,239,230,.13); --rule:rgba(244,239,230,.09); --accent:#c98a5c; --green:#7bb78f;
-    --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
-    --sans:'Helvetica Neue',Helvetica,Arial,sans-serif; --pad:clamp(24px,4vw,56px);
-  }
-  *{box-sizing:border-box} html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1180px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-  a{color:inherit;text-decoration:none}
-  ::selection{background:var(--accent);color:var(--bg)}
-
-  .bar{display:flex;align-items:center;justify-content:space-between;padding:22px var(--pad);border-bottom:1px solid var(--line)}
-  .mark{font:500 12px/1 var(--mono);letter-spacing:.28em}
-  .bar .nav{display:flex;gap:22px;font:400 12px/1 var(--mono);letter-spacing:.1em;color:var(--faint)}
-  .bar .nav a:hover{color:var(--accent)}
-
-  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(30px,5vh,58px);padding:clamp(20px,3vh,40px) 0}
-  .hero{display:grid;grid-template-columns:auto 300px;justify-content:center;column-gap:clamp(36px,4.5vw,60px);align-items:center;padding:0 var(--pad)}
-  .lead{max-width:490px}
-  .lead h1{margin:0;font:400 clamp(54px,8vw,96px)/0.94 var(--serif);letter-spacing:-.02em}
-  .lead .sub{margin:8px 0 0;font:400 clamp(25px,3.4vw,38px)/1.06 var(--serif);color:var(--accent);letter-spacing:-.01em}
-  .lead .lede{margin:26px 0 0;max-width:54ch;font:400 16px/1.62 var(--sans);color:var(--dim);text-wrap:pretty}
-  .pillbar{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:0 var(--pad)}
-  .pill{display:inline-flex;align-items:center;gap:9px;padding:10px 17px;border:1px solid var(--line);border-radius:100px;
-    background:rgba(244,239,230,.02);font:400 12px/1 var(--mono);letter-spacing:.04em;color:var(--dim);white-space:nowrap}
-  .pill::before{content:"";width:5px;height:5px;border-radius:2px;background:var(--accent);opacity:.8;flex:none;transition:background .3s}
-  /* Sequential light-up: provider → agent → authorization glow accent; evidence glows green (recorded/done). */
-  .pill:nth-child(4)::before{background:var(--green)}
-  @keyframes pillAccent{
-    0%,100%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
-    9%{border-color:var(--accent);color:var(--ink);background:rgba(201,138,92,.14)}
-    20%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
-  }
-  @keyframes pillGreen{
-    0%,100%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
-    9%{border-color:var(--green);color:var(--ink);background:rgba(123,183,143,.15)}
-    20%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
-  }
-  @media (prefers-reduced-motion:no-preference){
-    .pillbar .pill{animation:pillAccent 4.4s ease-in-out infinite}
-    .pillbar .pill:nth-child(1){animation-delay:0s}
-    .pillbar .pill:nth-child(2){animation-delay:.9s}
-    .pillbar .pill:nth-child(3){animation-delay:1.8s}
-    .pillbar .pill:nth-child(4){animation-name:pillGreen;animation-delay:2.7s}
-  }
-
-  .caps{width:100%;max-width:300px}
-  .caps .eyebrow{font:500 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
-  .cap-row{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:16px 0;border-top:1px solid var(--rule)}
-  .cap-row:first-of-type{border-top:none}
-  .cap-row .cap{font:400 25px/1.05 var(--serif);letter-spacing:-.01em}
-  .cap-row .who{text-align:right}
-  .cap-row .prov{display:block;font:400 12.5px/1.2 var(--sans);color:var(--accent)}
-  .cap-row .host{display:block;font:400 10.5px/1.3 var(--mono);color:var(--faint);margin-top:3px}
-  .cap-row:hover .cap{color:var(--accent)}
-
-  .end{display:flex;justify-content:space-between;padding:16px var(--pad);border-top:1px solid var(--line);font:400 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--faint)}
-
-  @media (max-width:820px){
-    .hero{grid-template-columns:1fr;gap:36px}
-    .caps{justify-self:stretch;max-width:none}
-  }
-</style>
 </head>
 <body>
-<div class="wrap">
-  <header class="bar">
-    <div class="mark">SIGNPOST</div>
-    <nav class="nav"><a href="/about.html">about&nbsp;→</a><a href="/dashboard.html">evidence&nbsp;→</a></nav>
-  </header>
+<div class="night">
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07080f"/><stop offset=".42" stop-color="#12142b"/><stop offset=".6" stop-color="#33264a"/><stop offset=".67" stop-color="#7a4550"/></linearGradient>
+<linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15162a"/><stop offset="1" stop-color="#08090f"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#f6e7c8" stop-opacity="0.36"/><stop offset="0.15" stop-color="#f6e7c8" stop-opacity="0.259"/><stop offset="0.3" stop-color="#f6e7c8" stop-opacity="0.166"/><stop offset="0.45" stop-color="#f6e7c8" stop-opacity="0.094"/><stop offset="0.6" stop-color="#f6e7c8" stop-opacity="0.043"/><stop offset="0.75" stop-color="#f6e7c8" stop-opacity="0.016"/><stop offset="0.88" stop-color="#f6e7c8" stop-opacity="0.004"/><stop offset="1" stop-color="#f6e7c8" stop-opacity="0.0"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#ffb765" stop-opacity="0.6"/><stop offset="0.15" stop-color="#ffb765" stop-opacity="0.432"/><stop offset="0.3" stop-color="#ffb765" stop-opacity="0.276"/><stop offset="0.45" stop-color="#ffb765" stop-opacity="0.156"/><stop offset="0.6" stop-color="#ffb765" stop-opacity="0.072"/><stop offset="0.75" stop-color="#ffb765" stop-opacity="0.027"/><stop offset="0.88" stop-color="#ffb765" stop-opacity="0.006"/><stop offset="1" stop-color="#ffb765" stop-opacity="0.0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<g fill="#f6efdf"><circle cx="926" cy="408" r="1.3" opacity="0.9"/><circle cx="1040" cy="401" r="1" opacity="0.5"/><circle cx="1048" cy="176" r="1.8" opacity="0.5"/><circle cx="192" cy="161" r="1" opacity="0.35"/><circle cx="1103" cy="372" r="0.8" opacity="0.9"/><circle cx="927" cy="275" r="1.8" opacity="0.5"/><circle cx="1276" cy="1" r="1.8" opacity="0.35"/><circle cx="121" cy="4" r="1" opacity="0.35"/><circle cx="1593" cy="170" r="1.3" opacity="0.5"/><circle cx="1063" cy="65" r="1" opacity="0.9"/><circle cx="9" cy="280" r="1.3" opacity="0.6"/><circle cx="833" cy="498" r="0.8" opacity="0.6"/><circle cx="645" cy="339" r="1.8" opacity="0.6"/><circle cx="60" cy="12" r="0.8" opacity="0.9"/><circle cx="220" cy="396" r="1.3" opacity="0.35"/><circle cx="34" cy="396" r="0.8" opacity="0.5"/><circle cx="429" cy="449" r="0.8" opacity="0.9"/><circle cx="768" cy="486" r="1.3" opacity="0.9"/><circle cx="149" cy="225" r="1" opacity="0.6"/><circle cx="689" cy="16" r="1" opacity="0.35"/><circle cx="839" cy="339" r="0.8" opacity="0.5"/><circle cx="504" cy="307" r="0.8" opacity="0.35"/><circle cx="952" cy="363" r="1" opacity="0.5"/><circle cx="916" cy="194" r="1" opacity="0.9"/><circle cx="1318" cy="130" r="1.3" opacity="0.9"/><circle cx="435" cy="0" r="1.8" opacity="0.6"/><circle cx="40" cy="56" r="1.3" opacity="0.35"/><circle cx="86" cy="492" r="1" opacity="0.9"/><circle cx="528" cy="0" r="1.8" opacity="0.6"/><circle cx="606" cy="131" r="0.8" opacity="0.35"/><circle cx="427" cy="234" r="1" opacity="0.35"/><circle cx="1231" cy="123" r="1.8" opacity="0.9"/><circle cx="260" cy="471" r="1.3" opacity="0.5"/><circle cx="790" cy="46" r="1" opacity="0.6"/><circle cx="467" cy="377" r="1" opacity="0.5"/><circle cx="324" cy="327" r="1.8" opacity="0.5"/><circle cx="1406" cy="465" r="1.3" opacity="0.35"/><circle cx="863" cy="6" r="0.8" opacity="0.35"/><circle cx="1049" cy="474" r="1" opacity="0.9"/><circle cx="526" cy="148" r="1.8" opacity="0.9"/><circle cx="600" cy="200" r="0.8" opacity="0.5"/><circle cx="467" cy="178" r="1.8" opacity="0.35"/><circle cx="573" cy="57" r="1" opacity="0.35"/><circle cx="141" cy="79" r="1.3" opacity="0.5"/><circle cx="123" cy="6" r="1" opacity="0.6"/><circle cx="1087" cy="228" r="1" opacity="0.35"/><circle cx="741" cy="31" r="1.3" opacity="0.6"/><circle cx="1345" cy="323" r="1.8" opacity="0.5"/><circle cx="1208" cy="4" r="0.8" opacity="0.9"/><circle cx="732" cy="304" r="0.8" opacity="0.35"/><circle cx="1225" cy="265" r="1.3" opacity="0.35"/><circle cx="1496" cy="97" r="1" opacity="0.35"/><circle cx="154" cy="165" r="1" opacity="0.35"/><circle cx="1509" cy="326" r="1" opacity="0.6"/><circle cx="720" cy="15" r="1.3" opacity="0.35"/><circle cx="854" cy="461" r="0.8" opacity="0.9"/><circle cx="1173" cy="1" r="1.3" opacity="0.9"/><circle cx="1193" cy="1" r="0.8" opacity="0.35"/><circle cx="185" cy="267" r="1" opacity="0.9"/><circle cx="1491" cy="105" r="1.8" opacity="0.9"/><circle cx="902" cy="169" r="1.8" opacity="0.35"/><circle cx="1062" cy="334" r="0.8" opacity="0.6"/><circle cx="1231" cy="16" r="0.8" opacity="0.5"/><circle cx="1430" cy="23" r="1.8" opacity="0.9"/><circle cx="523" cy="429" r="1" opacity="0.6"/><circle cx="293" cy="290" r="1" opacity="0.5"/><circle cx="1543" cy="435" r="1.3" opacity="0.9"/><circle cx="494" cy="104" r="1" opacity="0.5"/><circle cx="1298" cy="153" r="1" opacity="0.5"/><circle cx="787" cy="59" r="1" opacity="0.5"/><circle cx="278" cy="30" r="1" opacity="0.35"/><circle cx="1456" cy="10" r="1" opacity="0.5"/><circle cx="231" cy="163" r="1" opacity="0.5"/><circle cx="847" cy="130" r="1.8" opacity="0.9"/><circle cx="1376" cy="99" r="1.8" opacity="0.9"/><circle cx="656" cy="13" r="0.8" opacity="0.6"/><circle cx="1244" cy="5" r="1" opacity="0.6"/><circle cx="632" cy="273" r="1.8" opacity="0.35"/><circle cx="1312" cy="30" r="1.3" opacity="0.5"/><circle cx="50" cy="346" r="1" opacity="0.5"/><circle cx="1595" cy="32" r="0.8" opacity="0.35"/><circle cx="914" cy="22" r="1.8" opacity="0.6"/><circle cx="159" cy="294" r="1" opacity="0.9"/><circle cx="524" cy="44" r="0.8" opacity="0.9"/><circle cx="1095" cy="312" r="1" opacity="0.5"/><circle cx="557" cy="352" r="1.8" opacity="0.5"/><circle cx="805" cy="397" r="1" opacity="0.35"/><circle cx="840" cy="453" r="1.3" opacity="0.5"/><circle cx="922" cy="165" r="0.8" opacity="0.9"/><circle cx="1126" cy="226" r="1.8" opacity="0.6"/><circle cx="949" cy="104" r="1" opacity="0.35"/><circle cx="1478" cy="408" r="0.8" opacity="0.5"/><circle cx="496" cy="431" r="0.8" opacity="0.6"/><circle cx="1099" cy="483" r="1" opacity="0.6"/><circle cx="1471" cy="402" r="1" opacity="0.35"/><circle cx="76" cy="158" r="1.8" opacity="0.9"/><circle cx="1573" cy="82" r="0.8" opacity="0.5"/><circle cx="131" cy="152" r="0.8" opacity="0.5"/><circle cx="1091" cy="108" r="1" opacity="0.9"/><circle cx="304" cy="499" r="1.8" opacity="0.9"/><circle cx="1008" cy="232" r="0.8" opacity="0.5"/><circle cx="899" cy="203" r="1" opacity="0.5"/><circle cx="1070" cy="197" r="1.8" opacity="0.6"/><circle cx="638" cy="286" r="1.8" opacity="0.5"/><circle cx="623" cy="398" r="1.8" opacity="0.6"/><circle cx="1173" cy="188" r="1.3" opacity="0.35"/><circle cx="1030" cy="0" r="1.3" opacity="0.35"/><circle cx="1102" cy="478" r="1.8" opacity="0.9"/><circle cx="1114" cy="366" r="1.8" opacity="0.35"/><circle cx="1005" cy="18" r="1" opacity="0.35"/><circle cx="1103" cy="168" r="1.3" opacity="0.6"/><circle cx="504" cy="175" r="1" opacity="0.6"/><circle cx="888" cy="432" r="1.3" opacity="0.6"/><circle cx="222" cy="49" r="1.8" opacity="0.35"/><circle cx="532" cy="28" r="0.8" opacity="0.35"/><circle cx="397" cy="36" r="0.8" opacity="0.6"/><circle cx="659" cy="317" r="1" opacity="0.9"/><circle cx="214" cy="189" r="1.8" opacity="0.35"/><circle cx="1045" cy="258" r="1" opacity="0.9"/><circle cx="47" cy="127" r="1.3" opacity="0.5"/><circle cx="1102" cy="54" r="1.8" opacity="0.5"/><circle cx="1084" cy="58" r="1.8" opacity="0.5"/><circle cx="476" cy="441" r="1" opacity="0.5"/><circle cx="646" cy="246" r="1" opacity="0.5"/><circle cx="1593" cy="498" r="0.8" opacity="0.5"/><circle cx="490" cy="29" r="0.8" opacity="0.6"/><circle cx="794" cy="19" r="1.3" opacity="0.5"/><circle cx="410" cy="139" r="0.8" opacity="0.35"/><circle cx="411" cy="227" r="1" opacity="0.6"/><circle cx="236" cy="306" r="1" opacity="0.5"/></g>
+<circle cx="1330" cy="150" r="150" fill="url(#halo)"/><circle cx="1330" cy="150" r="34" fill="#f6e7c8"/>
+<path d="M0 560C150 500 260 530 400 505S640 470 800 520 1050 545 1200 560H1600V900H0Z" fill="#1d1a36"/>
+<path d="M1130 556H1600V640H1130Z" fill="#1c2b4c"/><g stroke="#f0cfa0" stroke-width="2" opacity=".5"><path d="M1236 566h44"/><path d="M1254 566h15"/><path d="M1219 566h62"/><path d="M1482 573h53"/><path d="M1463 573h50"/><path d="M1446 573h23"/><path d="M1297 580h25"/><path d="M1258 580h27"/><path d="M1288 580h67"/><path d="M1280 587h32"/><path d="M1248 587h51"/><path d="M1231 587h22"/><path d="M1436 594h18"/><path d="M1249 594h34"/><path d="M1400 594h43"/><path d="M1418 601h46"/><path d="M1381 601h41"/><path d="M1307 601h52"/><path d="M1391 608h14"/><path d="M1524 608h58"/><path d="M1220 608h68"/></g>
+<path d="M0 600C220 560 420 575 640 572S1010 566 1180 574 1420 606 1600 602V900H0Z" fill="url(#land)"/>
+<g fill="#262842"><path d="M1040 900C1000 790 900 670 758 578H770C930 650 1110 770 1190 900Z"/><path d="M1060 900C1060 790 990 660 884 576H898C1040 660 1150 780 1210 900Z"/><path d="M1080 900C1160 770 1320 670 1494 606H1510C1390 690 1290 790 1260 900Z"/></g>
+<g fill="none" stroke="#e9b77c" stroke-opacity=".5" stroke-width="3" stroke-dasharray="16 16"><path d="M1112 895C1060 785 930 665 764 580"/><path d="M1134 895C1110 780 1020 665 891 578"/><path d="M1168 895C1230 775 1350 685 1500 608"/></g>
+<g transform="translate(766 578) scale(.74) translate(-708 -580)"><g class="shop" data-host="hexregistry.dev"><ellipse class="glow" cx="708" cy="540" rx="120" ry="62" fill="url(#warm)"/><path d="M648 580V506a26 26 0 0 1 26-26h70a26 26 0 0 1 26 26v74Z" fill="#e9e4da"/><rect x="664" y="501" width="84" height="45" fill="#fffaf0"/><rect x="668" y="505" width="11" height="11" fill="#f25f3a"/><rect x="681" y="505" width="11" height="11" fill="#ffb52e"/><rect x="694" y="505" width="11" height="11" fill="#ffe07a"/><rect x="707" y="505" width="11" height="11" fill="#7ccf9a"/><rect x="720" y="505" width="11" height="11" fill="#2f9e8f"/><rect x="733" y="505" width="11" height="11" fill="#2e6c86"/><rect x="668" y="518" width="11" height="11" fill="#5b6ee1"/><rect x="681" y="518" width="11" height="11" fill="#b48be8"/><rect x="694" y="518" width="11" height="11" fill="#f48fb1"/><rect x="707" y="518" width="11" height="11" fill="#d23f57"/><rect x="720" y="518" width="11" height="11" fill="#8b3a1f"/><rect x="733" y="518" width="11" height="11" fill="#0b6b5d"/><rect x="668" y="531" width="11" height="11" fill="#ffd9c2"/><rect x="681" y="531" width="11" height="11" fill="#cfe8d6"/><rect x="694" y="531" width="11" height="11" fill="#9ad1e3"/><rect x="707" y="531" width="11" height="11" fill="#f7f0dc"/><rect x="720" y="531" width="11" height="11" fill="#e58f5b"/><rect x="733" y="531" width="11" height="11" fill="#444a7a"/><path d="M750 580v-34a9 9 0 0 1 18 0v34Z" fill="#6b5a48"/></g></g>
+<g transform="translate(866 576) scale(.74) translate(-990 -576)"><g class="shop" data-host="chairandcomb.studio"><ellipse class="glow" cx="990" cy="532" rx="110" ry="60" fill="url(#warm)"/><path d="M930 576V498h22v-14h72v14h22v78Z" fill="#b3202c"/><rect x="940" y="522" width="60" height="38" fill="#ffe2a6"/><path d="M962 522v38M940 541h60" stroke="#b3202c" stroke-width="2"/><rect x="1008" y="526" width="22" height="50" fill="#ffd38a"/><path d="M950 508q10-9 18 0t18 0 18 0 20-2" fill="none" stroke="#ff8f8f" stroke-width="3"/><g><rect x="1038" y="520" width="8" height="40" rx="4" fill="#fff"/><path d="M1038 530l8-6M1038 540l8-6M1038 550l8-6" stroke="#e0313d" stroke-width="3"/><path d="M1038 535l8-6M1038 545l8-6M1038 555l8-6" stroke="#2f62c9" stroke-width="2"/></g></g></g>
+<g transform="translate(34 0)"><g class="shop" data-host="deckhouse.coffee"><ellipse class="glow" cx="1438" cy="560" rx="125" ry="62" fill="url(#warm)"/><path d="M1376 532L1438 490 1500 532Z" fill="#5e4534"/><rect x="1386" y="530" width="104" height="58" fill="#1f7f86"/><rect x="1398" y="544" width="30" height="26" fill="#ffd38a"/><rect x="1446" y="542" width="26" height="46" fill="#ffc06b"/><path d="M1368 588H1512M1376 588v18M1410 588v18M1466 588v18M1504 588v18" stroke="#8a6a4d" stroke-width="6"/><g fill="#ffe9b8"><circle cx="1398" cy="520" r="2.6"/><circle cx="1414" cy="525" r="2.6"/><circle cx="1430" cy="527" r="2.6"/><circle cx="1446" cy="527" r="2.6"/><circle cx="1462" cy="525" r="2.6"/><circle cx="1478" cy="520" r="2.6"/></g></g></g>
+<path d="M0 760C200 720 380 770 560 800S820 850 940 900H0Z" fill="#06070c"/><path d="M1600 740C1480 760 1360 810 1260 900H1600Z" fill="#06070c"/>
+</svg>
+<header class="bar">
+  <a class="mark" href="/">SIGNPOST</a>
+  <nav class="nav"><a href="/about.html">about</a><a href="/dashboard.html">evidence</a><a href="https://github.com/zioladev/signpost">code</a><a href="https://ziola.dev">ziola.dev</a></nav>
+</header>
 
-  <div class="stage">
-    <section class="hero">
-      <div class="lead">
-        <h1>Signpost.</h1>
-        <p class="sub">One request. Many sites.</p>
-        <p class="lede">Signpost points WebMCP agents to the sites that can do what they need. The agent decides what comes next.</p>
-      </div>
-
-      <div class="caps">
-        <div class="eyebrow">Declared capabilities</div>
-        <a class="cap-row" href="https://deckhouse.coffee">
-          <span class="cap">order coffee</span>
-          <span class="who"><span class="prov">Deckhouse Coffee</span><span class="host">deckhouse.coffee</span></span>
-        </a>
-        <a class="cap-row" href="https://chairandcomb.studio">
-          <span class="cap">book haircut</span>
-          <span class="who"><span class="prov">Chair &amp; Comb</span><span class="host">chairandcomb.studio</span></span>
-        </a>
-        <a class="cap-row" href="https://hexregistry.dev">
-          <span class="cap">check hex color</span>
-          <span class="who"><span class="prov">Hex Registry</span><span class="host">hexregistry.dev</span></span>
-        </a>
-      </div>
-    </section>
-
-    <div class="pillbar">
-      <span class="pill">provider declared</span>
-      <span class="pill">agent sequenced</span>
-      <span class="pill">authorization controlled</span>
-      <span class="pill">evidence recorded</span>
-    </div>
+<section class="home">
+  <div class="words">
+    <h1>Signpost.</h1>
+    <p class="sub">One request. Many sites.</p>
+    <form class="ask" id="ask">
+      <textarea id="request" rows="3" maxlength="400" aria-label="Your request"></textarea>
+      <div class="row"><span class="how" id="how"></span><button class="go">Ask the signpost</button></div>
+    </form>
   </div>
+  <!-- One arm per shop, each lettered the way that shop would do it. -->
+<svg class="post" id="post" viewBox="0 -14 520 654" role="group" aria-label="Three shops this signpost knows">
+<defs><linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#3b2a20"/><stop offset=".45" stop-color="#6d5140"/><stop offset="1" stop-color="#2c1f18"/></linearGradient><radialGradient id="lampglow"><stop offset="0" stop-color="#ffc274" stop-opacity="0.55"/><stop offset="0.15" stop-color="#ffc274" stop-opacity="0.396"/><stop offset="0.3" stop-color="#ffc274" stop-opacity="0.253"/><stop offset="0.45" stop-color="#ffc274" stop-opacity="0.143"/><stop offset="0.6" stop-color="#ffc274" stop-opacity="0.066"/><stop offset="0.75" stop-color="#ffc274" stop-opacity="0.025"/><stop offset="0.88" stop-color="#ffc274" stop-opacity="0.006"/><stop offset="1" stop-color="#ffc274" stop-opacity="0.0"/></radialGradient></defs>
+<path d="M243 58H277V640H243Z" fill="url(#wood)"/><path d="M252 60V640M266 90V640" stroke="#1d1410" stroke-opacity=".5" stroke-width="2"/>
+<g class="lamp"><circle class="pool" cx="260" cy="40" r="230" fill="url(#lampglow)"/><path d="M260 14V-6" stroke="#8a6a4d" stroke-width="5"/><path d="M240 20h40l7 34h-54Z" fill="#ffd08a"/><path d="M236 20h48M230 55h60" stroke="#3b2a20" stroke-width="7" stroke-linecap="round"/><path d="M252 22l-3 30M268 22l3 30" stroke="#3b2a20" stroke-width="3"/></g>
+<a class="cap-row arm" data-host="deckhouse.coffee" href="https://deckhouse.coffee" aria-label="Deckhouse Coffee: order coffee"><g transform="translate(96 78) rotate(-3 164 56)"><path class="board" d="M0 6L330 0 398 54 332 112 4 106Z" fill="#17777f"/><g fill="none" stroke-width="2" stroke-opacity=".35"><path d="M10 34q90 3 180 0t180 0" stroke="#0a4a5c"/><path d="M10 74q90 -3 180 0t180 0" stroke="#0a4a5c"/></g><path d="M8 13L328 7 388 54 329 105 11 99Z" fill="none" stroke="#f4e3c1" stroke-width="2.5" stroke-opacity=".8"/><text x="26" y="62" font-family="Londrina Solid" font-size="45" fill="#fff4d9">Deckhouse Coffee</text><text class="cap" x="28" y="88" font-family="Londrina Solid" font-size="21" fill="#ffc98f">order coffee</text></g></a>
+<a class="cap-row arm" data-host="chairandcomb.studio" href="https://chairandcomb.studio" aria-label="Chair &amp; Comb: book a haircut"><g transform="translate(18 222) rotate(2.4 200 56)"><path class="board" d="M400 0H70L0 57 68 114H400Z" fill="#c4202f"/><path d="M392 8H74L14 57 72 106H392Z" fill="none" stroke="#fff" stroke-width="3"/><g fill="#111"><path d="M372 0h28v14.25h-14v14.25h14v14.25h-14v14.25h14v14.25h-14v14.25h14v14.25h-14v14.25h-14v-14.25h14v-14.25h-14v-14.25h14v-14.25h-14v-14.25h14v-14.25h-14v-14.25h14Z" fill="#fff"/><path d="M372 0h14v14.25h-14ZM386 14.25h14v14.25h-14ZM372 28.5h14v14.25h-14ZM386 42.75h14v14.25h-14ZM372 57h14v14.25h-14ZM386 71.25h14v14.25h-14ZM372 85.5h14v14.25h-14ZM386 99.75h14v14.25h-14Z"/></g><text x="62" y="70" font-family="Yellowtail" font-size="58" fill="#fff">Chair &amp; Comb</text><text class="cap" x="100" y="96" font-family="Barlow Condensed" font-weight="600" font-size="20" letter-spacing="1" fill="#ffd9a0">book a haircut</text></g></a>
+<a class="cap-row arm" data-host="hexregistry.dev" href="https://hexregistry.dev" aria-label="Hex Registry: check a hex color"><g transform="translate(30 366) rotate(-1.6 200 52)"><path class="board" d="M372 0H74Q60 0 50 9L4 46Q-4 53 4 60L50 97Q60 106 74 106H372Q390 106 390 88V18Q390 0 372 0Z" fill="#f3efe7"/><g transform="translate(4 93)"><rect x="86" y="0" width="21" height="13" fill="#f25f3a"/><rect x="107" y="0" width="21" height="13" fill="#ffb52e"/><rect x="128" y="0" width="21" height="13" fill="#ffe07a"/><rect x="149" y="0" width="21" height="13" fill="#7ccf9a"/><rect x="170" y="0" width="21" height="13" fill="#2f9e8f"/><rect x="191" y="0" width="21" height="13" fill="#2e6c86"/><rect x="212" y="0" width="21" height="13" fill="#5b6ee1"/><rect x="233" y="0" width="21" height="13" fill="#b48be8"/><rect x="254" y="0" width="21" height="13" fill="#f48fb1"/><rect x="275" y="0" width="21" height="13" fill="#d23f57"/><rect x="296" y="0" width="21" height="13" fill="#8b3a1f"/><rect x="317" y="0" width="21" height="13" fill="#0b6b5d"/></g><text x="60" y="54" font-family="Syne" font-weight="800" font-size="31" letter-spacing="-1" fill="#1e2422">Hex Registry</text><text class="cap" x="64" y="80" font-family="Syne" font-weight="600" font-size="17" fill="#5d655f">check a hex color</text></g></a>
+<path d="M150 640C180 606 220 612 238 628 262 600 316 606 356 640Z" fill="#06070c"/>
+</svg>
+</section>
 
-  <footer class="end"><span>signpost.ziola.dev</span><span>WebMCP Challenge · reference implementation</span></footer>
+<section class="run" aria-label="The run">
+  <div class="side">
+    <p class="said" id="said"></p>
+    <div class="mode"><span id="mode"></span><button class="quiet" id="stop" type="button">Stop</button></div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </div>
+  <div class="window" id="window">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Sites opened"></div>
+    <div class="frames" id="frames"></div>
+  </div>
+</section>
 </div>
+
+<section class="yours">
+    <div class="in">
+      <h2>Or bring your own agent.</h2>
+      <ol>
+        <li>Open this page in a browser whose agent can use WebMCP tools.</li>
+        <li>Give it the request below. It finds each site by asking Signpost.</li>
+        <li>Approve the coffee and the haircut on the shops' own pages.</li>
+      </ol>
+      <div class="copy"><code id="copytext"></code><button class="quiet" id="copy" type="button">Copy</button></div>
+    </div>
+</section>
+
+<footer class="end"><span>Demo shops. Nothing is charged or booked.</span><a href="https://ziola.dev">Built by Ziola</a></footer>
 
 <!--
   Signpost capability resolution.
@@ -131,6 +99,7 @@
 -->
 <script type="module">
 import { buildIndex, resolve, toPublicContract, isProviderDeclaration } from './retrieve.js';
+import { registerTool } from './webmcp.js';
 
 // The same deployment-configured source list also bounds the declaration proxy.
 // Only URLs are configured; meaning and transport are declared by the providers.
@@ -211,60 +180,61 @@ loadDeclarations().then(({ declarations, total }) => {
   indexReadyResolve();
 });
 
-// ── WebMCP registration (native; feature-detected; no-op when absent). ────────
-const usable = (c) => c && typeof c.registerTool === 'function';
-const mc =
-  (typeof document !== 'undefined' && usable(document.modelContext) && document.modelContext) ||
-  (typeof navigator !== 'undefined' && usable(navigator.modelContext) && navigator.modelContext) ||
-  (typeof navigator !== 'undefined' && usable(navigator.modelContextTesting) && navigator.modelContextTesting) ||
-  null;
+// ── The one tool. Native registration when the browser has WebMCP; either way the page's
+// own panel calls this same object, so it gets exactly what a visiting agent gets.
+const resolveSurface = {
+  name: 'resolve_surface',
+  description:
+    'Find which provider surface can perform ONE capability you need, described in your own words. ' +
+    'Input: { capability: "<a single capability need, e.g. order a coffee or book a haircut>" }. ' +
+    'Returns candidates with { surface_url, capability } and an optional transport. ' +
+    'Missing transport or "webmcp" means navigate to the surface and discover its native tools. ' +
+    'Transport "mcp-streamable-http" means surface_url is an MCP endpoint: use an MCP client in your host ' +
+    'to connect and discover its tools; browser navigation alone does not connect it. ' +
+    'If your host cannot connect, report that limitation. This resolver is STATELESS and ' +
+    'JOURNEY-BLIND: it does not know your overall objective, does not track progress, order, or history, ' +
+    'and cannot tell you what to do next. Call it once per capability need. You own the plan and the ' +
+    'sequencing; Signpost only points to where a single capability can be performed.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      capability: {
+        type: 'string',
+        description: 'A single capability need, in natural language. Not the whole objective — one thing you want to do.',
+      },
+    },
+    required: ['capability'],
+    additionalProperties: false,
+  },
+  async execute(args) {
+    await indexReady;
+    const capability = args && typeof args.capability === 'string' ? args.capability : '';
+    // Pure, stateless retrieval; diagnostic result carries score + token hits.
+    const diag = resolve(INDEX, capability);
+    // PUBLIC contract projection — candidates only, no score/hits/query echo.
+    const publicResult = toPublicContract(diag);
+    const topDiag = diag.matches.map((m) => `${m.capability.id}@${new URL(m.surface_url).host}=${m.score}`).join(', ') || '(none)';
+    logEvent('resolve_surface_called', `q=${JSON.stringify(capability)} tokens=[${diag.query_tokens.join(' ')}] → ${topDiag}`);
+    return { content: [{ type: 'text', text: JSON.stringify(publicResult, null, 2) }] };
+  },
+};
 
-if (!mc) {
-  logEvent('webmcp_absent', 'no modelContext on this browser');
-} else {
-  try {
-    mc.registerTool({
-      name: 'resolve_surface',
-      description:
-        'Find which provider surface can perform ONE capability you need, described in your own words. ' +
-        'Input: { capability: "<a single capability need, e.g. order a coffee or book a haircut>" }. ' +
-        'Returns candidates with { surface_url, capability } and an optional transport. ' +
-        'Missing transport or "webmcp" means navigate to the surface and discover its native tools. ' +
-        'Transport "mcp-streamable-http" means surface_url is an MCP endpoint: use an MCP client in your host ' +
-        'to connect and discover its tools; browser navigation alone does not connect it. ' +
-        'If your host cannot connect, report that limitation. This resolver is STATELESS and ' +
-        'JOURNEY-BLIND: it does not know your overall objective, does not track progress, order, or history, ' +
-        'and cannot tell you what to do next. Call it once per capability need. You own the plan and the ' +
-        'sequencing; Signpost only points to where a single capability can be performed.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          capability: {
-            type: 'string',
-            description: 'A single capability need, in natural language. Not the whole objective — one thing you want to do.',
-          },
-        },
-        required: ['capability'],
-        additionalProperties: false,
-      },
-      async execute(args) {
-        await indexReady;
-        const capability = args && typeof args.capability === 'string' ? args.capability : '';
-        // Pure, stateless retrieval; diagnostic result carries score + token hits.
-        const diag = resolve(INDEX, capability);
-        // PUBLIC contract projection — candidates only, no score/hits/query echo.
-        const publicResult = toPublicContract(diag);
-        const topDiag = diag.matches.map((m) => `${m.capability.id}@${new URL(m.surface_url).host}=${m.score}`).join(', ') || '(none)';
-        logEvent('resolve_surface_called', `q=${JSON.stringify(capability)} tokens=[${diag.query_tokens.join(' ')}] → ${topDiag}`);
-        return { content: [{ type: 'text', text: JSON.stringify(publicResult, null, 2) }] };
-      },
-    });
+try {
+  if (registerTool(resolveSurface)) {
     logEvent('webmcp_present');
     logEvent('tool_registered', 'resolve_surface');
-  } catch (err) {
-    logEvent('tool_register_failed', String((err && err.message) || err));
+  } else {
+    logEvent('webmcp_absent', 'no modelContext on this browser');
   }
+} catch (err) {
+  logEvent('tool_register_failed', String((err && err.message) || err));
 }
+</script>
+
+<!-- The embedded agent. Separate from the resolver above on purpose: it is one more caller. -->
+<script type="module">
+import { mountPanel } from './panel.js';
+mountPanel();
 </script>
 </body>
 </html>

@@ -1,47 +1,109 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chair &amp; Comb — reference booking provider</title>
-<meta name="description" content="A minimal WebMCP booking provider. Booking is a consequential action gated by user authorization of the exact material terms on the provider page.">
-<meta name="color-scheme" content="dark">
+<title>Chair &amp; Comb</title>
+<meta name="description" content="Haircuts, pomade and loud records. A demo barbershop an agent can book, with your OK.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- PRIOR WORK: neutral execution-control seam, imported unmodified from the
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Yellowtail&display=swap" rel="stylesheet">
+<!-- PRIOR WORK: the neutral execution-control seam, imported unmodified from the
      self-hosted published package (@zioladev/execution-control@0.1.0, npm 2026-08-12). -->
 <script type="importmap">
 { "imports": { "@zioladev/execution-control": "./vendor/@zioladev/execution-control/dist/index.js" } }
 </script>
 <style>
-  :root{--bg:#0c0b0a;--ink:#f4efe6;--dim:rgba(244,239,230,.62);--faint:rgba(244,239,230,.4);--line:rgba(244,239,230,.13);--accent:#c98a5c;
-    --serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Helvetica Neue',Helvetica,Arial,sans-serif}
-  *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:720px;margin:0 auto;padding:56px 28px 96px}
-  .tag{font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
-  h1{margin:14px 0 0;font:400 clamp(44px,7vw,72px)/1 var(--serif);letter-spacing:-.01em}
-  .lede{margin:18px 0 0;font:400 15.5px/1.6 var(--sans);color:var(--dim);max-width:52ch}
-  .sec{margin:44px 0 14px;font:400 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line);padding-bottom:12px}
-  .item{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(244,239,230,.07)}
-  .item .n{font:400 22px/1.1 var(--serif)} .item .p{font:400 13px/1 var(--mono);color:var(--accent)}
-  .slots{margin:14px 0 0;font:400 13px/1.9 var(--mono);color:var(--dim)}
-  .note{margin:36px 0 0;font:400 12.5px/1.7 var(--mono);color:var(--faint)}
-  code{font-family:var(--mono);color:var(--accent)}
+:root{--red:#cf1f33;--ink:#17130f;--cream:#fff6e3;--mint:#a9dfd0;--yellow:#ffd23f;--pad:clamp(20px,5vw,72px);
+  --az-bg:#fff6e3;--az-ink:#17130f;--az-accent:#cf1f33;--az-on-accent:#fff;--az-font:Barlow,sans-serif;--az-title:400 38px/1 Yellowtail,cursive;
+  --az-border:4px solid #17130f;--az-radius:0;--az-button-radius:4px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--mint);color:var(--ink);font:400 18px/1.5 Barlow,Arial,sans-serif}
+.strip{display:block;width:100%;height:28px;background:#fff;border-bottom:4px solid var(--ink)}
+header{position:relative;overflow:hidden;padding:clamp(30px,6vh,64px) var(--pad) clamp(30px,5vh,56px);text-align:center}
+.stars{position:absolute;inset:0;width:100%;height:100%}
+.marquee{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,44px)}
+.sign{padding:clamp(20px,3vw,34px) clamp(26px,5vw,68px) clamp(18px,2.6vw,28px);background:var(--red);border:6px solid var(--ink);border-radius:50%/46%;box-shadow:inset 0 0 0 6px var(--cream),0 10px 0 var(--ink)}
+h1{margin:0;font:400 clamp(54px,9.4vw,124px)/1 Yellowtail,cursive;color:#fff;text-shadow:4px 4px 0 var(--ink);white-space:nowrap}
+.sign p{margin:4px 0 0;font:700 clamp(18px,2vw,25px)/1.2 'Barlow Condensed',sans-serif;color:var(--yellow)}
+.pole{flex:none;width:clamp(44px,6vw,78px);height:auto}
+main{padding:clamp(28px,5vw,56px) var(--pad);background:var(--cream);border-top:6px solid var(--ink)}
+h2{margin:0 0 22px;font:400 clamp(42px,5.6vw,66px)/1 Yellowtail,cursive;color:var(--red)}
+.singles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+.single{display:flex;align-items:center;gap:20px}
+.disc{flex:none;width:132px;height:132px}
+.strip-label{flex:1;border:4px solid var(--ink);background:#fff}
+.strip-label b{display:block;padding:9px 14px;font:700 27px/1.05 'Barlow Condensed',sans-serif}
+.strip-label span{display:flex;justify-content:space-between;padding:7px 14px;background:var(--red);color:#fff;font:600 21px/1.2 'Barlow Condensed',sans-serif}
+.single.looked .strip-label{box-shadow:7px 7px 0 var(--yellow)}
+.book{margin:clamp(30px,5vw,48px) 0 0}
+.book p{margin:0 0 12px;font:600 23px/1.2 'Barlow Condensed',sans-serif}
+.slots{display:flex;flex-wrap:wrap;gap:12px}
+.slots i{min-width:104px;padding:12px 18px;border:4px solid var(--ink);background:var(--mint);text-align:center;font:700 27px/1 'Barlow Condensed',sans-serif}
+.slots i.gone{opacity:.35;text-decoration:line-through}
+.slots i.yours{background:var(--red);color:#fff;box-shadow:0 0 0 5px var(--yellow)}
+.card{margin:26px 0 0;padding:18px 24px;border:4px solid var(--ink);background:var(--yellow);font-size:20px}
+.card[hidden]{display:none}
+.card b{display:block;font:400 38px/1.1 Yellowtail,cursive}
+.floor{display:block;width:100%;height:clamp(80px,12vw,160px);background:#fff;border-top:6px solid var(--ink)}
+footer{background:var(--ink);color:var(--cream)}
+@media (max-width:760px){.singles{grid-template-columns:1fr}}
+@media (max-width:640px){.pole{display:none}.disc{width:96px;height:96px}.single{gap:14px}}
+@media (prefers-reduced-motion:no-preference){.twist{animation:twist 2.4s linear infinite}.looked .disc{animation:spin 2.2s linear infinite}
+  @keyframes twist{to{transform:translateY(-72px)}}@keyframes spin{to{transform:rotate(360deg)}}}
+
+footer{padding:34px var(--pad) 44px;font-size:15px;line-height:1.5}
+footer p{margin:0}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 26px;margin:12px 0}
+footer a{color:inherit;text-underline-offset:3px}
+footer summary{cursor:pointer}
+footer details p{margin-top:6px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="tag">WebMCP · booking surface</div>
-  <h1>Chair&nbsp;&amp;&nbsp;Comb</h1>
-  <p class="lede">A minimal reference provider. Availability is readable by in-browser agents; <strong>booking is a consequential action</strong> that runs only after you authorize the exact material terms on this page.</p>
-
-  <div class="sec">Services</div>
-  <div class="item"><span class="n">Haircut</span><span class="p">$45.00 · 30 min · id haircut</span></div>
-  <div class="item"><span class="n">Cut &amp; Beard Trim</span><span class="p">$60.00 · 60 min · id cut_and_beard</span></div>
-  <p class="slots">Times: 09:30 · 10:00 · 10:30 · 11:00</p>
-
-  <p class="note">Agent tools: <code>read_services</code> · <code>find_available_appointment</code> · <code>book_appointment</code> (gated).<br>Demo only — no real appointment is booked and no payment is taken.</p>
-</div>
+<svg class="strip" viewBox="0 0 1600 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#17130f"><path d="M0 0h40v40h-40Z"/><path d="M80 0h40v40h-40Z"/><path d="M160 0h40v40h-40Z"/><path d="M240 0h40v40h-40Z"/><path d="M320 0h40v40h-40Z"/><path d="M400 0h40v40h-40Z"/><path d="M480 0h40v40h-40Z"/><path d="M560 0h40v40h-40Z"/><path d="M640 0h40v40h-40Z"/><path d="M720 0h40v40h-40Z"/><path d="M800 0h40v40h-40Z"/><path d="M880 0h40v40h-40Z"/><path d="M960 0h40v40h-40Z"/><path d="M1040 0h40v40h-40Z"/><path d="M1120 0h40v40h-40Z"/><path d="M1200 0h40v40h-40Z"/><path d="M1280 0h40v40h-40Z"/><path d="M1360 0h40v40h-40Z"/><path d="M1440 0h40v40h-40Z"/><path d="M1520 0h40v40h-40Z"/><path d="M1600 0h40v40h-40Z"/><path d="M40 40h40v40h-40Z"/><path d="M120 40h40v40h-40Z"/><path d="M200 40h40v40h-40Z"/><path d="M280 40h40v40h-40Z"/><path d="M360 40h40v40h-40Z"/><path d="M440 40h40v40h-40Z"/><path d="M520 40h40v40h-40Z"/><path d="M600 40h40v40h-40Z"/><path d="M680 40h40v40h-40Z"/><path d="M760 40h40v40h-40Z"/><path d="M840 40h40v40h-40Z"/><path d="M920 40h40v40h-40Z"/><path d="M1000 40h40v40h-40Z"/><path d="M1080 40h40v40h-40Z"/><path d="M1160 40h40v40h-40Z"/><path d="M1240 40h40v40h-40Z"/><path d="M1320 40h40v40h-40Z"/><path d="M1400 40h40v40h-40Z"/><path d="M1480 40h40v40h-40Z"/><path d="M1560 40h40v40h-40Z"/></g></svg>
+<header>
+<svg class="stars" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M86.0 40.0 90.6 80.9 122.8 55.2 97.1 87.4 138.0 92.0 97.1 96.6 122.8 128.8 90.6 103.1 86.0 144.0 81.4 103.1 49.2 128.8 74.9 96.6 34.0 92.0 74.9 87.4 49.2 55.2 81.4 80.9Z" fill="#fff6e3"/><path d="M1010.0 36.0 1013.1 62.6 1034.0 46.0 1017.4 66.9 1044.0 70.0 1017.4 73.1 1034.0 94.0 1013.1 77.4 1010.0 104.0 1006.9 77.4 986.0 94.0 1002.6 73.1 976.0 70.0 1002.6 66.9 986.0 46.0 1006.9 62.6Z" fill="#ffd23f"/><path d="M1130.0 270.0 1135.0 318.0 1172.4 287.6 1142.0 325.0 1190.0 330.0 1142.0 335.0 1172.4 372.4 1135.0 342.0 1130.0 390.0 1125.0 342.0 1087.6 372.4 1118.0 335.0 1070.0 330.0 1118.0 325.0 1087.6 287.6 1125.0 318.0Z" fill="#fff6e3"/><path d="M180.0 330.0 182.3 350.5 198.4 337.6 185.5 353.7 206.0 356.0 185.5 358.3 198.4 374.4 182.3 361.5 180.0 382.0 177.7 361.5 161.6 374.4 174.5 358.3 154.0 356.0 174.5 353.7 161.6 337.6 177.7 350.5Z" fill="#ffd23f"/></svg>
+  <div class="marquee"><svg class="pole" viewBox="0 0 90 330" aria-hidden="true"><defs><clipPath id="glass"><rect x="20" y="62" width="50" height="206"/></clipPath></defs><circle cx="45" cy="24" r="21" fill="#fff6e3" stroke="#17130f" stroke-width="4"/><rect x="10" y="42" width="70" height="22" rx="6" fill="#c8ccd0" stroke="#17130f" stroke-width="4"/><g clip-path="url(#glass)"><rect x="20" y="62" width="50" height="206" fill="#fff"/><g class="twist"><path d="M20 20l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 56l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 92l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 128l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 164l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 200l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 236l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 272l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 308l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 344l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 380l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 416l50-36v14l-50 36Z" fill="#1d55a8"/></g></g><rect x="20" y="62" width="50" height="206" fill="none" stroke="#17130f" stroke-width="4"/><rect x="10" y="266" width="70" height="22" rx="6" fill="#c8ccd0" stroke="#17130f" stroke-width="4"/><path d="M24 288h42l-9 30H33Z" fill="#c8ccd0" stroke="#17130f" stroke-width="4"/></svg><div class="sign"><h1>Chair &amp; Comb</h1><p>Sharp cuts, loud records</p></div><svg class="pole" viewBox="0 0 90 330" aria-hidden="true"><defs><clipPath id="glass2"><rect x="20" y="62" width="50" height="206"/></clipPath></defs><circle cx="45" cy="24" r="21" fill="#fff6e3" stroke="#17130f" stroke-width="4"/><rect x="10" y="42" width="70" height="22" rx="6" fill="#c8ccd0" stroke="#17130f" stroke-width="4"/><g clip-path="url(#glass2)"><rect x="20" y="62" width="50" height="206" fill="#fff"/><g class="twist"><path d="M20 20l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 56l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 92l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 128l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 164l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 200l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 236l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 272l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 308l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 344l50-36v14l-50 36Z" fill="#1d55a8"/><path d="M20 380l50-36v20l-50 36Z" fill="#cf1f33"/><path d="M20 416l50-36v14l-50 36Z" fill="#1d55a8"/></g></g><rect x="20" y="62" width="50" height="206" fill="none" stroke="#17130f" stroke-width="4"/><rect x="10" y="266" width="70" height="22" rx="6" fill="#c8ccd0" stroke="#17130f" stroke-width="4"/><path d="M24 288h42l-9 30H33Z" fill="#c8ccd0" stroke="#17130f" stroke-width="4"/></svg></div>
+</header>
+<main>
+  <h2>Pick your single</h2>
+  <div class="singles">
+    <article class="single" data-service="haircut"><svg class="disc" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="108" fill="#17130f"/><g fill="none" stroke="#3a332c" stroke-width="2"><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="86"/><circle cx="110" cy="110" r="76"/><circle cx="110" cy="110" r="66"/></g><path d="M110 14A96 96 0 0 1 178 42L152 68A60 60 0 0 0 110 50Z" fill="#fff" opacity=".1"/><circle cx="110" cy="110" r="54" fill="#cf1f33"/><circle cx="110" cy="110" r="20" fill="#fff6e3"/><text x="110" y="82" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="19" fill="#fff">A1</text><text x="110" y="152" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="15" fill="#fff">45 RPM</text></svg><div class="strip-label"><b>Haircut</b><span><em style="font-style:normal">30 min</em>$45</span></div></article>
+    <article class="single" data-service="cut_and_beard"><svg class="disc" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="108" fill="#17130f"/><g fill="none" stroke="#3a332c" stroke-width="2"><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="86"/><circle cx="110" cy="110" r="76"/><circle cx="110" cy="110" r="66"/></g><path d="M110 14A96 96 0 0 1 178 42L152 68A60 60 0 0 0 110 50Z" fill="#fff" opacity=".1"/><circle cx="110" cy="110" r="54" fill="#1d55a8"/><circle cx="110" cy="110" r="20" fill="#fff6e3"/><text x="110" y="82" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="19" fill="#fff">A2</text><text x="110" y="152" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="15" fill="#fff">45 RPM</text></svg><div class="strip-label"><b>Cut &amp; Beard Trim</b><span><em style="font-style:normal">60 min</em>$60</span></div></article>
+  </div>
+  <div class="book"><p id="day">Chairs open every morning</p><div class="slots"><i>09:30</i><i>10:00</i><i>10:30</i><i>11:00</i></div></div>
+  <p class="card" id="card" role="status" hidden></p>
+</main>
+<svg class="floor" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true"><g fill="#17130f"><path d="M-80 0L-25 0 -182 16 -248 16Z"/><path d="M30 0L85 0 -52 16 -117 16Z"/><path d="M140 0L195 0 80 16 14 16Z"/><path d="M250 0L305 0 210 16 145 16Z"/><path d="M360 0L415 0 342 16 276 16Z"/><path d="M470 0L525 0 472 16 407 16Z"/><path d="M580 0L635 0 604 16 538 16Z"/><path d="M690 0L745 0 734 16 669 16Z"/><path d="M800 0L855 0 866 16 800 16Z"/><path d="M910 0L965 0 996 16 931 16Z"/><path d="M1020 0L1075 0 1128 16 1062 16Z"/><path d="M1130 0L1185 0 1258 16 1193 16Z"/><path d="M1240 0L1295 0 1390 16 1324 16Z"/><path d="M1350 0L1405 0 1520 16 1455 16Z"/><path d="M1460 0L1515 0 1652 16 1586 16Z"/><path d="M1570 0L1625 0 1782 16 1717 16Z"/><path d="M1680 0L1735 0 1914 16 1848 16Z"/><path d="M-182 16L-117 16 -319 38 -399 38Z"/><path d="M-52 16L14 16 -159 38 -239 38Z"/><path d="M80 16L145 16 1 38 -79 38Z"/><path d="M210 16L276 16 160 38 81 38Z"/><path d="M342 16L407 16 320 38 240 38Z"/><path d="M472 16L538 16 480 38 400 38Z"/><path d="M604 16L669 16 640 38 560 38Z"/><path d="M734 16L800 16 800 38 720 38Z"/><path d="M866 16L931 16 960 38 880 38Z"/><path d="M996 16L1062 16 1120 38 1040 38Z"/><path d="M1128 16L1193 16 1280 38 1200 38Z"/><path d="M1258 16L1324 16 1440 38 1360 38Z"/><path d="M1390 16L1455 16 1599 38 1519 38Z"/><path d="M1520 16L1586 16 1759 38 1679 38Z"/><path d="M1652 16L1717 16 1919 38 1839 38Z"/><path d="M1782 16L1848 16 2079 38 1999 38Z"/><path d="M-479 38L-399 38 -694 68 -794 68Z"/><path d="M-319 38L-239 38 -495 68 -595 68Z"/><path d="M-159 38L-79 38 -296 68 -396 68Z"/><path d="M1 38L81 38 -97 68 -196 68Z"/><path d="M160 38L240 38 103 68 3 68Z"/><path d="M320 38L400 38 302 68 202 68Z"/><path d="M480 38L560 38 501 68 401 68Z"/><path d="M640 38L720 38 700 68 601 68Z"/><path d="M800 38L880 38 900 68 800 68Z"/><path d="M960 38L1040 38 1099 68 999 68Z"/><path d="M1120 38L1200 38 1298 68 1198 68Z"/><path d="M1280 38L1360 38 1497 68 1398 68Z"/><path d="M1440 38L1519 38 1697 68 1597 68Z"/><path d="M1599 38L1679 38 1896 68 1796 68Z"/><path d="M1759 38L1839 38 2095 68 1996 68Z"/><path d="M1919 38L1999 38 2294 68 2195 68Z"/><path d="M2079 38L2159 38 2494 68 2394 68Z"/><path d="M-694 68L-595 68 -962 108 -1088 108Z"/><path d="M-495 68L-396 68 -710 108 -836 108Z"/><path d="M-296 68L-196 68 -459 108 -585 108Z"/><path d="M-97 68L3 68 -207 108 -333 108Z"/><path d="M103 68L202 68 45 108 -81 108Z"/><path d="M302 68L401 68 296 108 171 108Z"/><path d="M501 68L601 68 548 108 422 108Z"/><path d="M700 68L800 68 800 108 674 108Z"/><path d="M900 68L999 68 1052 108 926 108Z"/><path d="M1099 68L1198 68 1304 108 1178 108Z"/><path d="M1298 68L1398 68 1555 108 1429 108Z"/><path d="M1497 68L1597 68 1807 108 1681 108Z"/><path d="M1697 68L1796 68 2059 108 1933 108Z"/><path d="M1896 68L1996 68 2310 108 2185 108Z"/><path d="M2095 68L2195 68 2562 108 2436 108Z"/><path d="M2294 68L2394 68 2814 108 2688 108Z"/><path d="M-1214 108L-1088 108 -1600 160 -1760 160Z"/><path d="M-962 108L-836 108 -1280 160 -1440 160Z"/><path d="M-710 108L-585 108 -960 160 -1120 160Z"/><path d="M-459 108L-333 108 -640 160 -800 160Z"/><path d="M-207 108L-81 108 -320 160 -480 160Z"/><path d="M45 108L171 108 0 160 -160 160Z"/><path d="M296 108L422 108 320 160 160 160Z"/><path d="M548 108L674 108 640 160 480 160Z"/><path d="M800 108L926 108 960 160 800 160Z"/><path d="M1052 108L1178 108 1280 160 1120 160Z"/><path d="M1304 108L1429 108 1600 160 1440 160Z"/><path d="M1555 108L1681 108 1920 160 1760 160Z"/><path d="M1807 108L1933 108 2240 160 2080 160Z"/><path d="M2059 108L2185 108 2560 160 2400 160Z"/><path d="M2310 108L2436 108 2880 160 2720 160Z"/><path d="M2562 108L2688 108 3200 160 3040 160Z"/><path d="M2814 108L2940 108 3520 160 3360 160Z"/></g></svg>
+<footer>
+  <p>A demo shop. No real appointment is booked and nothing is charged.</p>
+  <nav><a href="https://signpost.ziola.dev">Send an agent here with Signpost</a><a href="https://github.com/zioladev/signpost/tree/main/reference-providers">Code</a><a href="https://ziola.dev">Built by Ziola</a></nav>
+  <details><summary>Tools an agent finds here</summary><p>read_services, find_available_appointment and book_appointment. Booking waits for your OK on this page.</p></details>
+</footer>
 <script type="module" src="./provider.js"></script>
+<script type="module">
+  // The page reacts to what its own tools did. Display only.
+  const slots = [...document.querySelectorAll('.slots i')];
+  const card = document.getElementById('card');
+  const dayName = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  addEventListener('shop:activity', ({ detail }) => {
+    if (detail.tool === 'find_available_appointment') {
+      document.querySelector('[data-service=haircut]').classList.add('looked');
+      document.getElementById('day').textContent = `Open on ${dayName(detail.date)}`;
+      for (const s of slots) s.className = detail.times.includes(s.textContent) ? '' : 'gone';
+    }
+    if (detail.tool === 'book_appointment') {
+      for (const s of slots) s.classList.toggle('yours', s.textContent === detail.time);
+      const b = document.createElement('b');
+      b.textContent = `See you ${dayName(detail.date)}`;
+      card.replaceChildren(b, `${detail.name} at ${detail.time}, ${detail.total}. Booking ${detail.id}.`);
+      card.hidden = false;
+      card.scrollIntoView({ block: 'center' });
+    }
+  });
+</script>
 </body>
 </html>
