@@ -49,10 +49,11 @@ function* errands(needs, tools) {
     const { matches = [] } = yield ['resolve_surface', { capability: need }];
     const [hit] = matches;
     if (!hit) { report.push(`Nobody has declared “${need}”, so it went nowhere for that.`); continue; }
+    const way = Object.hasOwn(HOW, hit.capability.id) ? HOW[hit.capability.id] : null;
+    if (!way) { report.push(`${new URL(hit.surface_url).host} does that, but the helper has no routine for it, so it didn't go.`); continue; }
     const opened = yield ['open_surface', { surface_url: hit.surface_url }];
     if (!opened.tools) { report.push(`${new URL(hit.surface_url).host} didn't answer.`); continue; }
-    const way = Object.hasOwn(HOW, hit.capability.id) ? HOW[hit.capability.id] : null;
-    report.push(way ? yield* way(need, tools()) : `It has no routine for ${hit.capability.id}.`);
+    report.push(yield* way(need, tools()));
   }
   return report.join('\n');
 }

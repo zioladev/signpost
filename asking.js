@@ -91,22 +91,32 @@ export function mountAsking({ resolver, signFor, health, pause = 650, darkAfter 
   const stayLit = () => { if (timer) { clearTimeout(timer); timer = setTimeout(goDark, darkAfter); } };
   for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'focusin']) addEventListener(type, stayLit, { passive: true });
 
+  // One stylesheet per font. Its load is what says the font can be asked for: before that,
+  // document.fonts.load() finds no such family and resolves at once with nothing.
+  const sheets = new Map();
+  function sheet(href) {
+    if (!sheets.has(href)) sheets.set(href, new Promise((done) => document.head.append(el('link', { rel: 'stylesheet', href, onload: () => done(), onerror: () => done() }))));
+    return sheets.get(href);
+  }
+
   async function letter(arm, match, mine) {
     const sign = signFor(match.surface_url);
     const href = fontUrl(sign);
-    if (href && !document.querySelector(`link[href="${CSS.escape(href)}"]`)) document.head.append(el('link', { rel: 'stylesheet', href }));
+    const styled = href ? sheet(href) : Promise.resolve();
     const holder = arm.querySelector('.sign');
     holder.innerHTML = letteredArm(sign, capabilityWords(match.capability.id), arm.classList.contains('left'));
     // Somebody else's name in somebody else's font: measure it once the font is in, and make
     // it fit. A slow font doesn't hold up the answer; it's measured again when it arrives.
+    const lines = [...holder.querySelectorAll('text')].map((text) => [text, Number(text.getAttribute('font-size'))]);
     const fit = () => {
       if (mine !== round) return;
-      for (const text of holder.querySelectorAll('text')) {
+      for (const [text, size] of lines) {
+        text.setAttribute('font-size', size);
         const wide = text.getComputedTextLength?.() || 0;
-        if (wide > 290) text.setAttribute('font-size', (Number(text.getAttribute('font-size')) * 290 / wide).toFixed(1));
+        if (wide > 290) text.setAttribute('font-size', (size * 290 / wide).toFixed(1));
       }
     };
-    const font = sign.font && document.fonts ? document.fonts.load(`${sign.weight} 40px "${sign.font}"`, sign.name).catch(() => {}) : null;
+    const font = sign.font && document.fonts ? styled.then(() => document.fonts.load(`${sign.weight} 40px "${sign.font}"`, sign.name)).catch(() => {}) : null;
     await Promise.race([font, wait(1200)]);
     if (mine !== round) return;
     fit();
@@ -146,6 +156,8 @@ export function mountAsking({ resolver, signFor, health, pause = 650, darkAfter 
     const answer = el('span', { className: 'answer' });
     for (const m of matches) {
       const { name, host } = signFor(m.surface_url);
+      // An MCP server's address is for an agent to connect to, not a page to visit.
+      if (m.transport === 'mcp-streamable-http') { answer.append(el('b', { textContent: name }), el('small', { textContent: 'an MCP server, for agents' })); continue; }
       answer.append(el('a', { href: m.surface_url, target: '_blank', rel: 'noopener', textContent: name }), name === host ? '' : el('small', { textContent: host }));
     }
     const mini = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); // on a phone the shops come up here
