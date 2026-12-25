@@ -10,7 +10,7 @@ const declaration = require('./api/declaration.js');
 const { default: agent } = await import('./api/agent.mjs');
 const files = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
-  ...['retrieve.js', 'webmcp.js', 'agent.js', 'agent-prompt.mjs', 'scripted.js', 'live.js', 'panel.js'].map((f) => [`/${f}`, [f, 'text/javascript']]),
+  ...['retrieve.js', 'webmcp.js', 'agent.js', 'agent-prompt.mjs', 'scripted.js', 'live.js', 'signs.js', 'asking.js'].map((f) => [`/${f}`, [f, 'text/javascript']]),
   ['/signpost.css', ['signpost.css', 'text/css']],
   ['/about.html', ['about.html', 'text/html']],
   ['/dashboard.html', ['dashboard.html', 'text/html']],

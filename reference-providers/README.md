@@ -8,7 +8,7 @@ Three minimal WebMCP reference providers built for the Signpost challenge submis
 | **booking**  | `https://chairandcomb.studio` | `book_appointment` — consequential demo booking | provider-local    |
 | **readonly** | `https://hexregistry.dev`     | `check_palette` — read-only inspection          | none              |
 
-Each provider derives runtime identity from `location.host` / `location.origin`. Its declaration supplies the deployed `surface_url` and provider-authored capability description.
+Each provider derives runtime identity from `location.host` / `location.origin`. Its declaration supplies the deployed `surface_url`, the provider-authored capability description, and an optional `sign` that says how its name should be lettered on Signpost.
 
 All three register WebMCP tools on `document.modelContext`. The two consequential providers additionally enforce authorization at their own mutation seams. Hex Registry is deliberately read-only and does not import the authority, execution gate, evidence transport, or execution-control package.
 

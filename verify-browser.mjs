@@ -22,7 +22,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 // Everything index.html loads from its own origin.
 const STATIC = new Map([
-  ...['retrieve.js', 'webmcp.js', 'agent.js', 'agent-prompt.mjs', 'scripted.js', 'live.js', 'panel.js'].map((f) => [f, 'text/javascript']),
+  ...['retrieve.js', 'webmcp.js', 'agent.js', 'agent-prompt.mjs', 'scripted.js', 'live.js', 'signs.js', 'asking.js'].map((f) => [f, 'text/javascript']),
   ['signpost.css', 'text/css'],
 ].map(([f, type]) => [`/${f}`, [type, readFileSync(join(root, f), 'utf8')]]));
 const cafeDecl = readFileSync(join(root, 'fixtures', 'deckhouse.json'), 'utf8');
