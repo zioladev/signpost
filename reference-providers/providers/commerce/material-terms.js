@@ -3,7 +3,6 @@
 // authority revalidates. Canonical ids + integer cents only — no display strings are
 // bound (those are for humans, not the fingerprint).
 export const CATALOG = {
-  drip_coffee:   { name: 'Cup of drip coffee (12 oz)',       unit_price_cents: 350 },
   house_blend:   { name: 'House Blend — Whole Bean (12 oz)', unit_price_cents: 1800 },
   cold_brew_kit: { name: 'Cold Brew Kit',                    unit_price_cents: 2600 },
 };

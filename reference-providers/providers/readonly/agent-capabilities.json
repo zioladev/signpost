@@ -5,19 +5,5 @@
       "id": "check_palette",
       "description": "Check whether a hex color belongs to a named palette at Hex Registry. Against a small set of named color palettes it verifies a specific hex value and lists the tokens in each palette. Deterministic and local: a read-only inspection computed in the page, with no authorization gate and no state-changing action."
     }
-  ],
-  "sign": {
-    "name": "Hex Registry",
-    "font": "Syne",
-    "weight": 800,
-    "board": "#f3efe7",
-    "ink": "#1e2422",
-    "accent": "#5d655f",
-    "shape": "tag",
-    "front": "gallery",
-    "edge": {
-      "style": "chips",
-      "colors": ["#f25f3a", "#ffb52e", "#ffe07a", "#7ccf9a", "#2f9e8f", "#2e6c86", "#5b6ee1", "#b48be8", "#f48fb1", "#d23f57", "#8b3a1f", "#0b6b5d"]
-    }
-  }
+  ]
 }

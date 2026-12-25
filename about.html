@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signpost: about</title>
+<title>Signpost — about</title>
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,8 +11,8 @@
 <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 <style>
   :root{
-    --bg:#090a12; --ink:#f4efe6; --dim:rgba(244,239,230,.66); --faint:rgba(244,239,230,.42);
-    --line:rgba(244,239,230,.13); --rule:rgba(244,239,230,.09); --accent:#ffb765;
+    --bg:#0c0b0a; --ink:#f4efe6; --dim:rgba(244,239,230,.66); --faint:rgba(244,239,230,.42);
+    --line:rgba(244,239,230,.13); --rule:rgba(244,239,230,.09); --accent:#c98a5c;
     --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
     --sans:'Helvetica Neue',Helvetica,Arial,sans-serif; --pad:clamp(24px,4vw,56px);
   }
@@ -59,33 +59,14 @@
 <div class="wrap">
   <header class="bar">
     <div class="mark">SIGNPOST</div>
-    <nav class="nav"><a href="/">home</a><a href="/dashboard.html">evidence</a><a href="https://ziola.dev">ziola.dev</a></nav>
+    <nav class="nav"><a href="/">home</a><a href="/dashboard.html">evidence&nbsp;→</a></nav>
   </header>
 
   <div class="row">
     <div class="k acc">How it works</div>
     <div class="body">
       <h1>One question, asked one at a time.</h1>
-      <p class="intro">Signpost is a stateless capability resolver for WebMCP. Providers declare what their sites can do; an agent asks for one capability, and Signpost points to the sites that offer it. It never holds the plan. The agent does.</p>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="k">Try it</div>
-    <div class="body">
-      <h2>You don't need an agent. You can also send one.</h2>
-      <p><strong>On the home page.</strong> <a href="/">Say what you need done.</a> A blank arm letters itself with the site that has declared it can do that. If none has, the arm stays blank. Then it goes dark and keeps nothing.</p>
-      <p><strong>Then someone goes.</strong> Signpost only points. From the same page you can send a helper to those sites, in one real window beside Signpost. It uses each site's own tools, and anything it wants to order or book waits for your OK on that site's page. The calls between the two windows are plain messages, because browsers can't run WebMCP tools from one window to another yet.</p>
-      <p><strong>With your own agent.</strong> Open Signpost in a browser whose agent can use WebMCP and paste the request from the home page. The agent finds <strong>resolve_surface</strong> there and takes it from that point.</p>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="k">What it can't do</div>
-    <div class="body">
-      <h2>It reads words, not meaning.</h2>
-      <p>Signpost compares what you ask with what each provider wrote about itself. There is no model in it, so every answer can be traced to a word. It also means it can be literal. Ask for someone to paint your house and it finds a coffee house. Ask for an espresso and it finds nothing, because nobody wrote that word.</p>
-      <p>The lettering on each arm comes from the provider too. Signpost has no list of its own.</p>
+      <p class="intro">Signpost is a stateless capability resolver for WebMCP. Providers declare what their sites can do; an agent asks for one capability, and Signpost points to the sites that offer it. It never holds the plan — the agent does.</p>
     </div>
   </div>
 
@@ -95,7 +76,7 @@
       <h2>Signpost only answers: which site can do this?</h2>
       <p>Each lookup is independent and stateless. Signpost never receives the user's full request, never remembers a previous lookup, and never decides what should happen next. It matches one declared capability to the sites that offer it, and stops there.</p>
       <p>Once a site is found, the agent works with that site's own WebMCP tools directly. Signpost is out of the loop.</p>
-      <pre><span class="c">// one capability in, matching sites out: no objective, no session, no next step</span>
+      <pre><span class="c">// one capability in, matching sites out — no objective, no session, no next step</span>
 resolve_surface({ capability: <span class="a">"book a haircut"</span> })
 <span class="c">→</span> { matches: [ { surface_url: <span class="a">"https://chairandcomb.studio"</span>,
                capability: { id: <span class="a">"book_appointment"</span> } } ] }</pre>
@@ -106,10 +87,10 @@ resolve_surface({ capability: <span class="a">"book a haircut"</span> })
     <div class="k">Authority</div>
     <div class="body">
       <h2>Finding a site is not permission to act.</h2>
-      <p>Choosing what to do next doesn't authorize the agent to execute it. Where an action is consequential, like placing an order or booking an appointment, the provider gates execution behind an authorization of the <strong>exact terms</strong>.</p>
+      <p>Choosing what to do next doesn't authorize the agent to execute it. On the sites where an action is consequential — placing an order, booking an appointment — the provider gates execution behind an authorization of the <strong>exact terms</strong>.</p>
       <div class="two">
         <div><div class="kk">Trusted activation</div><p>Authorization requires a trusted browser activation on the provider's own page. Synthetic page-script activation is rejected before authorization state is created.</p></div>
-        <div><div class="kk">Re-checked at execution</div><p>If a term changes after authorization, like a different time or a higher total, the action is blocked and re-authorization is required.</p></div>
+        <div><div class="kk">Re-checked at execution</div><p>If a term changes after authorization — a different time, a higher total — the action is blocked and re-authorization is required.</p></div>
       </div>
     </div>
   </div>
@@ -127,12 +108,12 @@ resolve_surface({ capability: <span class="a">"book a haircut"</span> })
     <div class="k">Providers</div>
     <div class="body">
       <h2>Three sites, three declared capabilities.</h2>
-      <p><a href="https://deckhouse.coffee">deckhouse.coffee</a>, order coffee for pickup. <a href="https://chairandcomb.studio">chairandcomb.studio</a>, book a hair appointment. <a href="https://hexregistry.dev">hexregistry.dev</a>, check a hex color against a palette (read-only, no authorization gate).</p>
+      <p><a href="https://deckhouse.coffee">deckhouse.coffee</a> — order coffee for pickup · <a href="https://chairandcomb.studio">chairandcomb.studio</a> — book a hair appointment · <a href="https://hexregistry.dev">hexregistry.dev</a> — check a hex color against a palette (read-only; no authorization gate).</p>
     </div>
   </div>
 
   <footer class="end">
-    <span>signpost.ziola.dev</span><a href="/">home</a><a href="/dashboard.html">evidence</a><a href="https://github.com/zioladev/signpost">code</a><a href="https://ziola.dev">a ziola project</a>
+    <span>signpost.ziola.dev</span><a href="/">home</a><a href="/dashboard.html">evidence</a><span>WebMCP Challenge · reference implementation</span>
   </footer>
 </div>
 </body>
