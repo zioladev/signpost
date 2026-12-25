@@ -23,16 +23,12 @@ const DEMO = 'Demo — no real order is placed and no payment is taken.';
 
 setEvidenceContext({ surface_url: location.origin, lsKey: 'signpost.commerce.evidence.v1' });
 const authority = createAuthority();
-mountAuthorizePanel({ authority, text: { title: 'Place this order?', approve: 'Yes, order it' } });
+mountAuthorizePanel({ authority });
 
 // AWAIT/RESUME: the single order_item call parks here while authorization occurs on
 // the page, then resumes through the same exact-term revalidation. The waiter never
 // executes; the parked invocation does, via the gate's single-use claim.
-const waitForAuthorization = makeBrowserWaiter({ authority, timeoutMs: 90000 });
-
-// Tell this page's own markup what just happened (the ticket, the circled slot). Display
-// only: nothing here decides or executes anything.
-const show = (detail) => window.dispatchEvent(new CustomEvent('shop:activity', { detail }));
+const waitForAuthorization = makeBrowserWaiter({ authority, timeoutMs: 45000 });
 
 // ── MUTATION FUNCTION — the only place a mock order is created ────────────────
 function recordOrder(terms) {
@@ -50,9 +46,7 @@ const tools = [
   { name: 'read_catalog',
     description: 'Read the catalog: item ids, names, and unit prices. Read-only; no order is placed.',
     inputSchema: { type: 'object', properties: {} },
-    annotations: { readOnlyHint: true },
     async execute() {
-      show({ tool: 'read_catalog' });
       return wrap({ provider: PROVIDER_ID, currency: 'USD', demo: true,
         items: Object.entries(CATALOG).map(([id, v]) => ({
           id,
@@ -72,7 +66,6 @@ const tools = [
       },
       required: ['item'],
     },
-    annotations: { readOnlyHint: true },
     async execute(args) {
       try {
         const t = orderMaterialTerms(args);
@@ -105,8 +98,7 @@ const tools = [
       },
       required: ['item'],
     },
-    annotations: { consequentialHint: true },
-    async execute(args, { signal } = {}) {
+    async execute(args) {
       let terms;
       try {
         terms = orderMaterialTerms(args);
@@ -119,7 +111,7 @@ const tools = [
         provider_id: PROVIDER_ID,
         action: ACTION,
         material_terms: terms,
-        display: `${terms.quantity} × ${CATALOG[terms.item].name}, ${money(terms.total_cents)}`,
+        display: `${CATALOG[terms.item].name} ×${terms.quantity} — ${money(terms.total_cents)}`,
       });
 
       const candidate = {
@@ -134,7 +126,7 @@ const tools = [
         authority,
         emit: emitEvidence,
         mutate: async () => recordOrder(terms),
-        awaitAuthorization: { waitFor: waitForAuthorization, signal },
+        awaitAuthorization: { waitFor: waitForAuthorization },
       });
 
       if (!outcome.executed) {
@@ -154,7 +146,6 @@ const tools = [
       }
 
       const o = outcome.result;
-      show({ tool: ACTION, id: o.id, item: o.item, name: CATALOG[o.item].name, quantity: o.quantity, total: money(o.total_cents) });
       return wrap({
         status: 'confirmed',
         placed: true,

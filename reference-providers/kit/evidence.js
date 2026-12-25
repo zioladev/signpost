@@ -9,8 +9,6 @@
 //
 // The provider surface_url is set once at startup with setEvidenceContext() so this
 // shared file does not hard-code provider identity.
-import { tellConsumer } from './stand-in.js';
-
 const COLLECTOR = 'https://signpost.ziola.dev/api/evidence';
 const SIMPLE_CT = 'text/plain;charset=UTF-8';
 let SURFACE_URL = null;
@@ -44,9 +42,6 @@ export function emitEvidence(event) {
     localStorage.setItem(LS_KEY, JSON.stringify(cur.slice(-200)));
   } catch {}
   try { ship(JSON.stringify(record)); } catch {}
-  // (4) the window that opened this one, if it is on the list, so a person can watch what
-  // ran beside what the agent says. It is a display: nothing here reaches the agent.
-  tellConsumer({ type: 'evidence', event: record });
 }
 
 export default { emitEvidence, setEvidenceContext };

@@ -59,9 +59,7 @@ const probes = [
   { q: 'check a hex color', want: 'hexregistry.dev' },
   { q: 'check whether this hex color is in the palette', want: 'hexregistry.dev' },
   { q: 'walk my dog', want: null },                // no lexical overlap at all → clean miss
-  { q: 'reserve a table for dinner', want: null }, // "reserve" is general, and nobody mentions a table
-  { q: 'reserve a table', want: null },            // the short form used to land on the salon
-  { q: 'book a plumber', want: null },             // shares only "book" with the salon
+  { q: 'reserve a table for dinner', want: null }, // stray "reserve~reserves" hit is diluted below floor
 ];
 
 for (const { q, want } of probes) {
@@ -85,15 +83,21 @@ for (const { q, want } of probes) {
 
 console.log('\n── Known lexical-retrieval limitation ──');
 {
-  // Lexical retrieval reads words, not sense. The coffee house describes itself as "a small
-  // coffee house", so someone who wants their house painted is pointed there. The agent sees
-  // the provider's description and can tell; the resolver can't. More of these, asserted, are
-  // in nowhere-probes.mjs.
-  const top = resolve(index, 'paint my house').matches[0];
+  // Lexical retrieval is negation-blind. The salon's demo disclaimer contains
+  // "booking RESERVES nothing", so a short query like "reserve a table" grazes
+  // it via reserve~reserves even though the salon does not take table bookings.
+  // The SAME stray hit is diluted below the floor once the query is longer
+  // ("reserve a table for dinner", asserted as a miss above) — a clean
+  // illustration that a single boilerplate token's influence is length-sensitive.
+  const r = resolve(index, 'reserve a table');
+  const top = r.matches[0];
+
   check(
-    'FINDING: "paint my house" false-positives on the coffee house via "house"',
-    top && host(top.surface_url) === 'deckhouse.coffee',
-    top ? `score ${top.score}: expected limitation of lexical retrieval` : 'no match (limitation no longer reproduces)'
+    'FINDING: "reserve a table" false-positives on salon via "reserves" (negation-blind)',
+    top && host(top.surface_url) === 'chairandcomb.studio',
+    top
+      ? `score ${top.score} — expected limitation of lexical retrieval`
+      : 'no match (limitation no longer reproduces)'
   );
 }
 

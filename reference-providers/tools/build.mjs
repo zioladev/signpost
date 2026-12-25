@@ -25,14 +25,10 @@ const GATED_KIT = [
   'await-authorization.js',
   'evidence.js',
   'webmcp.js',
-  'consumers.js',
-  'stand-in.js',
 ];
 
 const READONLY_KIT = [
   'webmcp.js',
-  'consumers.js',
-  'stand-in.js',
 ];
 
 const PROVIDERS = {
