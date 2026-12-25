@@ -17,7 +17,7 @@
 // waiter setup. We register the event listener FIRST, then recheck authority state
 // with evaluate() — so we catch an already-present authorization instead of waiting
 // forever for an event that already fired.
-import { AUTHORIZED_EVENT, CANCEL_EVENT } from './authorize-events.js';
+import { AUTHORIZED_EVENT, CANCEL_EVENT, SETTLED_EVENT } from './authorize-events.js';
 
 const keyOf = (d) => (d?.provider_id ?? d?.provider ?? '') + '::' + (d?.action ?? d?.tool ?? '');
 
@@ -31,6 +31,12 @@ export function makeBrowserWaiter({ authority, timeoutMs = 90000 } = {}) {
         if (settled) return;
         settled = true;
         cleanup();
+        // Tell the panel the wait is over, so it never collects a click nobody is waiting for.
+        try {
+          window.dispatchEvent(new CustomEvent(SETTLED_EVENT, {
+            detail: { provider_id: candidate?.provider, action: candidate?.tool, outcome },
+          }));
+        } catch {}
         resolve(outcome);
       };
 

@@ -3,44 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deckhouse Coffee — reference commerce provider</title>
-<meta name="description" content="A minimal WebMCP commerce provider. Ordering is a consequential action gated by user authorization of the exact material terms on the provider page.">
-<meta name="color-scheme" content="dark">
+<title>Deckhouse Coffee</title>
+<meta name="description" content="Slow coffee on a porch over the water. A demo coffee house whose menu an agent can read and order from, with your OK.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Londrina+Solid:wght@400;900&display=swap" rel="stylesheet">
 <!-- PRIOR WORK: the neutral execution-control seam, imported unmodified from the
      self-hosted published package (@zioladev/execution-control@0.1.0, npm 2026-08-12). -->
 <script type="importmap">
 { "imports": { "@zioladev/execution-control": "./vendor/@zioladev/execution-control/dist/index.js" } }
 </script>
 <style>
-  :root{--bg:#0c0b0a;--ink:#f4efe6;--dim:rgba(244,239,230,.62);--faint:rgba(244,239,230,.4);--line:rgba(244,239,230,.13);--accent:#c98a5c;
-    --serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Helvetica Neue',Helvetica,Arial,sans-serif}
-  *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:720px;margin:0 auto;padding:56px 28px 96px}
-  .tag{font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
-  h1{margin:14px 0 0;font:400 clamp(44px,7vw,72px)/1 var(--serif);letter-spacing:-.01em}
-  .lede{margin:18px 0 0;font:400 15.5px/1.6 var(--sans);color:var(--dim);max-width:52ch}
-  .sec{margin:44px 0 14px;font:400 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line);padding-bottom:12px}
-  .item{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(244,239,230,.07)}
-  .item .n{font:400 22px/1.1 var(--serif)} .item .p{font:400 13px/1 var(--mono);color:var(--accent)}
-  .note{margin:36px 0 0;font:400 12.5px/1.7 var(--mono);color:var(--faint)}
-  code{font-family:var(--mono);color:var(--accent)}
+:root{--sea:#0f5f6b;--deep:#08404c;--sun:#ff7f50;--foam:#fffaf0;--sand:#f4dfb8;--wood:#7a5236;--pad:clamp(20px,5vw,72px);
+  --az-bg:#fffaf0;--az-ink:#08404c;--az-accent:#c9481f;--az-on-accent:#fff;--az-font:Cabin,sans-serif;--az-title:900 28px/1.1 'Londrina Solid',sans-serif;
+  --az-border:3px solid #7a5236;--az-radius:6px;--az-button-radius:999px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sand);color:var(--deep);font:400 18px/1.55 Cabin,'Trebuchet MS',sans-serif}
+header{position:relative;overflow:hidden;min-height:min(620px,82vh);padding:clamp(76px,13vh,120px) var(--pad) 230px;background:#15808a}
+.view{position:absolute;inset:0;width:100%;height:100%}
+h1{position:relative;margin:0;max-width:9em;font:900 clamp(64px,11vw,148px)/.86 'Londrina Solid',Impact,sans-serif;color:var(--foam);text-shadow:0 4px 0 var(--sea)}
+header p{position:absolute;left:var(--pad);bottom:16px;margin:0;font-size:clamp(17px,2vw,24px);line-height:1.3;font-weight:700;color:#fff6dc}
+main{padding:clamp(36px,6vw,64px) var(--pad)}
+h2{margin:0 0 20px;font:900 clamp(38px,5vw,56px)/1 'Londrina Solid',Impact,sans-serif;color:var(--sea)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.item{position:relative;padding:26px 28px 24px;border-radius:6px;background:var(--sea);color:var(--foam);box-shadow:inset 0 0 0 5px #0a4a55,0 6px 0 #0a4a55}
+.item h3{margin:0;font:400 34px/1.05 'Londrina Solid',Impact,sans-serif}
+.item p{margin:8px 0 0;color:#d9efe9}
+.item .price{margin-top:14px;font:900 40px/1 'Londrina Solid',Impact,sans-serif;color:#ffc98f}
+.item.looked{box-shadow:inset 0 0 0 5px #ffc98f,0 6px 0 #0a4a55}
+.ticket{margin:28px 0 0;padding:22px 28px;border-radius:6px;background:var(--foam);border:3px dashed var(--sun);font-size:20px}
+.ticket[hidden]{display:none}
+.ticket b{display:block;font:900 32px/1.1 'Londrina Solid',Impact,sans-serif;color:#c9481f}
+footer{background:var(--wood);color:#fff1d6}
+@media (max-width:860px){header{min-height:560px;padding-bottom:210px}.board{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.sea{animation:roll 9s ease-in-out infinite alternate}.s2{animation-duration:6s;animation-direction:alternate-reverse}.steam{animation:up 4s ease-in-out infinite}
+  @keyframes roll{to{transform:translateX(56px)}}@keyframes up{50%{transform:translateY(-8px);opacity:.45}}}
+
+footer{padding:34px var(--pad) 44px;font-size:15px;line-height:1.5}
+footer p{margin:0}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 26px;margin:12px 0}
+footer a{color:inherit;text-underline-offset:3px}
+footer summary{cursor:pointer}
+footer details p{margin-top:6px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="tag">WebMCP · commerce surface</div>
-  <h1>Deckhouse&nbsp;Coffee</h1>
-  <p class="lede">A minimal reference provider. The same items a person sees are exposed to in-browser agents as callable tools. <strong>Ordering is a consequential action</strong> — it runs only after you authorize the exact material terms on this page.</p>
-
-  <div class="sec">Catalog</div>
-  <div class="item"><span class="n">House Blend — Whole Bean (12 oz)</span><span class="p">$18.00 · id house_blend</span></div>
-  <div class="item"><span class="n">Cold Brew Kit</span><span class="p">$26.00 · id cold_brew_kit</span></div>
-
-  <p class="note">Agent tools: <code>read_catalog</code> · <code>confirm_price</code> · <code>order_item</code> (gated).<br>Demo only — no real order is placed and no payment is taken.</p>
-</div>
+<header>
+<svg class="view" viewBox="0 0 1600 680" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15808a"/><stop offset=".5" stop-color="#3fa3ab"/><stop offset=".78" stop-color="#f7cf97"/><stop offset="1" stop-color="#ff9d6e"/></linearGradient></defs>
+<rect width="1600" height="420" fill="url(#dawn)"/>
+<g fill="#fff3cf" opacity=".2"><path d="M1110 392L2010 392 2005 293Z"/><path d="M1110 392L1979 159 1948 65Z"/><path d="M1110 392L1889 -58 1835 -141Z"/><path d="M1110 392L1746 -245 1672 -311Z"/><path d="M1110 392L1559 -388 1471 -432Z"/><path d="M1110 392L1342 -478 1245 -498Z"/><path d="M1110 392L1109 -508 1010 -502Z"/><path d="M1110 392L876 -477 782 -446Z"/><path d="M1110 392L659 -387 576 -332Z"/><path d="M1110 392L472 -243 407 -169Z"/><path d="M1110 392L330 -56 285 32Z"/><path d="M1110 392L240 161 220 258Z"/></g>
+<circle cx="1110" cy="392" r="104" fill="#ff7f50"/>
+<path d="M0 392H1600V680H0Z" fill="#1c8d96"/>
+<path d="M0 392H190C240 392 250 370 320 366S430 392 470 392H1600" fill="#2b6f74"/>
+<g stroke="#ffd6a0" stroke-width="5" stroke-linecap="round"><path d="M1020 408h180M1050 424h124M1000 442h70M1100 442h96M1064 462h84M1130 482h60"/></g>
+<path class="sea" d="M-130 440q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0q32.5 -9 65.0 0t65.0 0V680H-130Z" fill="#15808a"/><path class="sea s2" d="M-190 486q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0q47.5 -12 95.0 0t95.0 0V680H-190Z" fill="#0f6c78"/>
+<g><path d="M716 402h118l-24 26h-72Z" fill="#7a3b2a"/><path d="M770 396V288L700 388Z" fill="#fffaf0"/><path d="M780 396V304l46 84Z" fill="#ffe0b8"/><path d="M775 280v124" stroke="#4d3728" stroke-width="5"/></g>
+<g fill="none" stroke="#24565c" stroke-width="4" stroke-linecap="round"><path d="M1240 262q14-14 26 0 12-14 26 0M1176 300q11-11 20 0 9-11 20 0"/></g>
+<path d="M0 26Q200 104 400 26M400 26Q600 104 800 26M800 26Q1000 104 1200 26M1200 26Q1400 104 1600 26" fill="none" stroke="#4d3728" stroke-width="4"/><g fill="#fff0b5"><path d="M56 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="56" cy="61" r="8"/><path d="M128 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="128" cy="76" r="8"/><path d="M200 65v9" stroke="#4d3728" stroke-width="3"/><circle cx="200" cy="81" r="8"/><path d="M272 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="272" cy="76" r="8"/><path d="M344 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="344" cy="61" r="8"/><path d="M456 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="456" cy="61" r="8"/><path d="M528 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="528" cy="76" r="8"/><path d="M600 65v9" stroke="#4d3728" stroke-width="3"/><circle cx="600" cy="81" r="8"/><path d="M672 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="672" cy="76" r="8"/><path d="M744 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="744" cy="61" r="8"/><path d="M856 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="856" cy="61" r="8"/><path d="M928 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="928" cy="76" r="8"/><path d="M1000 65v9" stroke="#4d3728" stroke-width="3"/><circle cx="1000" cy="81" r="8"/><path d="M1072 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="1072" cy="76" r="8"/><path d="M1144 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="1144" cy="61" r="8"/><path d="M1256 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="1256" cy="61" r="8"/><path d="M1328 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="1328" cy="76" r="8"/><path d="M1400 65v9" stroke="#4d3728" stroke-width="3"/><circle cx="1400" cy="81" r="8"/><path d="M1472 60v9" stroke="#4d3728" stroke-width="3"/><circle cx="1472" cy="76" r="8"/><path d="M1544 45v9" stroke="#4d3728" stroke-width="3"/><circle cx="1544" cy="61" r="8"/></g>
+<rect x="60" y="500" width="20" height="160" fill="#8a6244"/><rect x="73" y="500" width="7" height="160" fill="#6b4a33"/><rect x="300" y="500" width="20" height="160" fill="#8a6244"/><rect x="313" y="500" width="7" height="160" fill="#6b4a33"/><rect x="540" y="500" width="20" height="160" fill="#8a6244"/><rect x="553" y="500" width="7" height="160" fill="#6b4a33"/><rect x="780" y="500" width="20" height="160" fill="#8a6244"/><rect x="793" y="500" width="7" height="160" fill="#6b4a33"/><rect x="1020" y="500" width="20" height="160" fill="#8a6244"/><rect x="1033" y="500" width="7" height="160" fill="#6b4a33"/><rect x="1260" y="500" width="20" height="160" fill="#8a6244"/><rect x="1273" y="500" width="7" height="160" fill="#6b4a33"/><rect x="1500" y="500" width="20" height="160" fill="#8a6244"/><rect x="1513" y="500" width="7" height="160" fill="#6b4a33"/>
+<path d="M0 556Q120 590 240 556T480 556 720 556 960 556 1200 556 1440 556 1680 556" fill="none" stroke="#e8cfa2" stroke-width="13"/><path d="M0 556Q120 590 240 556T480 556 720 556 960 556 1200 556 1440 556 1680 556" fill="none" stroke="#b99463" stroke-width="13" stroke-dasharray="4 13"/>
+<rect y="484" width="1600" height="28" fill="#c79a6b"/><rect y="505" width="1600" height="8" fill="#94694a"/>
+<rect y="604" width="1600" height="76" fill="#a97a54"/><path d="M0 676H1600" stroke="#7d583c" stroke-width="4"/>
+<g transform="translate(1290 372)"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85" class="steam"><path d="M34-14q-14-20 0-38t0-38M72-14q-14-20 0-38t0-38"/></g><path d="M0 0H106L98 98q-2 14-16 14H24Q10 112 8 98Z" fill="#fffaf0"/><path d="M103 22q42-4 38 28t-46 28" fill="none" stroke="#fffaf0" stroke-width="13"/><path d="M4 42H103L101 68H6Z" fill="#17777f"/><ellipse cx="53" cy="3" rx="50" ry="7" fill="#4a2a1a"/></g>
+</svg>
+  <h1>Deckhouse Coffee</h1>
+  <p>Strong coffee, best seat facing the water.</p>
+</header>
+<main>
+  <h2>On the board today</h2>
+  <div class="board">
+    <article class="item" data-item="drip_coffee"><h3>Cup of coffee</h3><p>Hot drip, 12 oz</p><p class="price">$3.50</p></article>
+    <article class="item" data-item="house_blend"><h3>House Blend</h3><p>Whole bean, 12 oz bag</p><p class="price">$18</p></article>
+    <article class="item" data-item="cold_brew_kit"><h3>Cold Brew Kit</h3><p>For the slow kind of afternoon</p><p class="price">$26</p></article>
+  </div>
+  <p class="ticket" id="ticket" role="status" hidden></p>
+</main>
+<footer>
+  <p>A demo shop. No real order is placed and nothing is charged.</p>
+  <nav><a href="https://signpost.ziola.dev">Send an agent here with Signpost</a><a href="https://github.com/zioladev/signpost/tree/main/reference-providers">Code</a><a href="https://ziola.dev">a ziola project</a></nav>
+  <details><summary>Tools an agent finds here</summary><p>read_catalog, confirm_price and order_item. Ordering waits for your OK on this page.</p></details>
+</footer>
 <script type="module" src="./provider.js"></script>
+<script type="module">
+  // The page reacts to what its own tools did. Display only.
+  const ticket = document.getElementById('ticket');
+  addEventListener('shop:activity', ({ detail }) => {
+    const items = document.querySelectorAll('[data-item]');
+    if (detail.tool === 'read_catalog') items.forEach((i) => i.classList.add('looked'));
+    if (detail.tool === 'order_item') {
+      items.forEach((i) => i.classList.toggle('looked', i.dataset.item === detail.item));
+      const b = document.createElement('b');
+      b.textContent = `Order ${detail.id} is in`;
+      ticket.replaceChildren(b, `${detail.quantity} × ${detail.name}, ${detail.total}. Go find a chair.`);
+      ticket.hidden = false;
+      ticket.scrollIntoView({ block: 'center' });
+    }
+  });
+</script>
 </body>
 </html>

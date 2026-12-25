@@ -10,6 +10,7 @@
 // open proxy.
 
 const { declarationUrls } = require('../provider-sources.cjs');
+const branchPreview = require('../branch-preview.cjs');
 
 module.exports = async function handler(req, res) {
   let allowed;
@@ -21,6 +22,12 @@ module.exports = async function handler(req, res) {
   const url = req.query && typeof req.query.url === 'string' ? req.query.url : '';
   res.setHeader('Access-Control-Allow-Origin', '*'); // page is same-origin; harmless
   res.setHeader('Cache-Control', 'public, max-age=60');
+
+  const preview = branchPreview(req);
+  if (preview && preview.has(url)) {
+    res.status(200).json(preview.get(url));
+    return;
+  }
 
   if (!allowed.has(url)) {
     res.status(400).json({ error: 'url not in allowlist', allowed: [...allowed] });

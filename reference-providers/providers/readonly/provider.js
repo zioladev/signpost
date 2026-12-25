@@ -18,6 +18,8 @@ const PALETTES = {
   ember:  ['#2a0d09', '#8b3a1f', '#d98a4a', '#f0c88b'],
 };
 
+const show = (detail) => window.dispatchEvent(new CustomEvent('shop:activity', { detail }));
+
 const norm = (h) => {
   const s = String(h || '').trim().toLowerCase();
   return s.startsWith('#') ? s : '#' + s;
@@ -28,6 +30,7 @@ const tools = [
     name: 'list_palettes',
     description: 'List palette names and their hex tokens. Read-only.',
     inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
     async execute() {
       return wrap({ provider: PROVIDER_ID, demo: true, palettes: PALETTES });
     },
@@ -46,14 +49,16 @@ const tools = [
       },
       required: ['palette', 'hex'],
     },
+    annotations: { readOnlyHint: true },
     async execute({ palette, hex }) {
-      const tokens = PALETTES[palette];
+      const tokens = PALETTES[String(palette || '').toLowerCase()];
       if (!tokens) {
         return wrap({ error: 'unknown palette', palettes: Object.keys(PALETTES) });
       }
 
       const h = norm(hex);
       const present = tokens.map(norm).includes(h);
+      show({ tool: 'check_palette', palette: String(palette).toLowerCase(), hex: h, present });
 
       return wrap({
         provider: PROVIDER_ID,

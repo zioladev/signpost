@@ -3,7 +3,21 @@
   "capabilities": [
     {
       "id": "order_item",
-      "description": "Order coffee for pickup at Deckhouse Coffee, a small specialty roaster. A short, deliberate menu — House Blend whole bean and a Cold Brew Kit — that an agent can read, price, and buy. Ordering is a consequential action: it runs only after the user authorizes the exact material terms on the provider page, and a material term changed after authorization is blocked. Demonstration shop; ordering places a mock order and takes no payment."
+      "description": "Order coffee for pickup at Deckhouse Coffee, a small coffee house. A short, deliberate menu (a cup of drip coffee, House Blend whole bean and a Cold Brew Kit) that an agent can read, price, and buy. Ordering is a consequential action: it runs only after the user authorizes the exact material terms on the provider page, and a material term changed after authorization is blocked. Demonstration shop; ordering places a mock order and takes no payment."
     }
-  ]
+  ],
+  "sign": {
+    "name": "Deckhouse Coffee",
+    "font": "Londrina Solid",
+    "weight": 400,
+    "board": "#17777f",
+    "ink": "#fff4d9",
+    "accent": "#ffc98f",
+    "shape": "plank",
+    "front": "porch",
+    "edge": {
+      "style": "line",
+      "colors": ["#f4e3c1"]
+    }
+  }
 }

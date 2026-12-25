@@ -8,7 +8,7 @@ Three minimal WebMCP reference providers built for the Signpost challenge submis
 | **booking**  | `https://chairandcomb.studio` | `book_appointment` — consequential demo booking | provider-local    |
 | **readonly** | `https://hexregistry.dev`     | `check_palette` — read-only inspection          | none              |
 
-Each provider derives runtime identity from `location.host` / `location.origin`. Its declaration supplies the deployed `surface_url` and provider-authored capability description.
+Each provider derives runtime identity from `location.host` / `location.origin`. Its declaration supplies the deployed `surface_url`, the provider-authored capability description, and an optional `sign` that says how its name should be lettered on Signpost.
 
 All three register WebMCP tools on `document.modelContext`. The two consequential providers additionally enforce authorization at their own mutation seams. Hex Registry is deliberately read-only and does not import the authority, execution gate, evidence transport, or execution-control package.
 
@@ -30,8 +30,10 @@ For each consequential provider (`commerce`, `booking`):
 | Await/resume             | `kit/await-authorization.js`                  | `makeBrowserWaiter(...)`                           |
 | Mutation                 | `providers/<p>/provider.js`                   | `recordOrder(...)` / `recordBooking(...)`          |
 | Execution evidence       | `kit/evidence.js`                             | `emitEvidence(...)` via the gate                   |
+| Who may use the tools    | `kit/consumers.js`                            | `CONSUMERS`, `isFramed()`                          |
+| From another window      | `kit/stand-in.js`                             | `serveStandIn(...)`                                |
 
-The read-only provider imports only `kit/webmcp.js`. It has no material-term mapping, provider-local authority, authorization UI, execution gate, mutation function, or execution-evidence path.
+The read-only provider imports only `kit/webmcp.js`, which brings `kit/consumers.js` and `kit/stand-in.js` with it. It has no material-term mapping, provider-local authority, authorization UI, execution gate, mutation function, or execution-evidence path.
 
 ---
 
@@ -40,6 +42,8 @@ The read-only provider imports only `kit/webmcp.js`. It has no material-term map
 For `order_item` and `book_appointment`, the provider derives the material terms and discloses them through its provider-local authorization UI.
 
 If matching authorization is not already available, the **same pending WebMCP invocation** can wait while the user authorizes those exact material terms on the provider page. Authorization itself does not execute the action.
+
+The user can also decline, which ends the wait at once. Unanswered, it ends after 90 seconds. Neither executes.
 
 After authorization, the pending invocation resumes through the execution gate. The provider-local authority revalidates the current candidate against the exact bound material terms and performs a single-use claim. The published execution-control seam then permits mutation only when the resulting disposition is `allow`.
 
@@ -102,7 +106,7 @@ The prior package supplies the neutral execution-control decision contract. The 
 
 The consequential providers emit execution facts through `kit/evidence.js`.
 
-Evidence is written to the browser console, retained locally in the provider origin's `localStorage`, and sent to the Signpost evidence collector. The collector attributes received records using the browser request's `Origin`.
+Evidence is written to the browser console, retained locally in the provider origin's `localStorage`, and sent to the Signpost evidence collector. When Signpost is framing the page, the same record is also posted to it for display. The collector attributes received records using the browser request's `Origin`.
 
 The gate records authorization disposition separately from execution observations. In particular:
 
@@ -125,6 +129,9 @@ Hex Registry has no consequential execution path and emits no execution evidence
 | Path                                  | Role                                                                 |
 | ------------------------------------- | -------------------------------------------------------------------- |
 | `kit/webmcp.js`                       | shared WebMCP registration                                           |
+| `kit/consumers.js`                    | which Signpost may use the tools from the window that opened the page |
+| `kit/stand-in.js`                     | answers that window by message; not WebMCP                            |
+| `vercel.json`                         | `frame-ancestors`: nobody may show a provider in a frame              |
 | `kit/authority.js`                    | provider-local exact-term authority and single-use claim             |
 | `kit/execution-gate.js`               | execution gate and neutral `mayProceed` integration                  |
 | `kit/authorize-gesture.js`            | trusted browser-event check for authorization activation             |

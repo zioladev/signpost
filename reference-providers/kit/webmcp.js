@@ -2,6 +2,14 @@
 // Native WebMCP registration on document.modelContext, with navigator.modelContext
 // and navigator.modelContextTesting fallbacks when available. If no usable
 // registerTool surface exists, registration returns cleanly without throwing.
+//
+// Every WebMCP name a provider depends on is in this file. The spec is still moving (the
+// 24 December 2026 draft moves modelContext to window.toolManager), so a rename lands here.
+//
+// An agent on this page finds the tools here. Signpost's own visitor drives this page from
+// another window, which WebMCP can't do yet, so it is answered by the stand-in.
+import { serveStandIn } from './stand-in.js';
+
 const usable = (c) => c && typeof c.registerTool === 'function';
 
 export function modelContext() {
@@ -24,6 +32,7 @@ export async function registerTools(tools, { onLog } = {}) {
 
   if (!mc || typeof mc.registerTool !== 'function') {
     if (onLog) onLog('webmcp_absent');
+    serveStandIn(tools);
     return { ok: false, available: !!mc, offered, count: 0 };
   }
 
@@ -39,6 +48,7 @@ export async function registerTools(tools, { onLog } = {}) {
   }
 
   if (onLog) onLog('webmcp_present');
+  serveStandIn(tools);
   return {
     ok: count > 0,
     available: true,
