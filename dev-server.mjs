@@ -7,9 +7,10 @@ import { pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
 const providers = require('./api/providers.js');
 const declaration = require('./api/declaration.js');
+const { default: agent } = await import('./api/agent.mjs');
 const files = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
-  ...['retrieve.js', 'webmcp.js', 'agent.js', 'scripted.js', 'panel.js'].map((f) => [`/${f}`, [f, 'text/javascript']]),
+  ...['retrieve.js', 'webmcp.js', 'agent.js', 'agent-prompt.mjs', 'scripted.js', 'live.js', 'panel.js'].map((f) => [`/${f}`, [f, 'text/javascript']]),
   ['/signpost.css', ['signpost.css', 'text/css']],
   ['/about.html', ['about.html', 'text/html']],
   ['/dashboard.html', ['dashboard.html', 'text/html']],
@@ -26,6 +27,7 @@ export function createPreviewServer() {
     try {
       if (url.pathname === '/api/providers') return providers(req, res);
       if (url.pathname === '/api/declaration') return await declaration(req, res);
+      if (url.pathname === '/api/agent') return await agent(req, res);
       // Local preview does not write to the deployed evidence collector.
       if (url.pathname === '/api/evidence') {
         res.statusCode = 204; res.end(); return;

@@ -234,7 +234,10 @@ try {
 <!-- The embedded agent. Separate from the resolver above on purpose: it is one more caller. -->
 <script type="module">
 import { mountPanel } from './panel.js';
-mountPanel();
+import { liveModel } from './live.js';
+const panel = mountPanel();
+// The script is ready at once; a live model takes over if this deployment has one.
+liveModel().then((model) => { if (model) panel.setModel(model); });
 </script>
 </body>
 </html>

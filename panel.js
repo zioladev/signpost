@@ -71,7 +71,7 @@ export function mountPanel({ model = null, place = (url) => ({ src: url, origins
     box.readOnly = !model;
     if (!model) box.value = DEMO_REQUEST;
     $('#how').textContent = model
-      ? `${model.label} decides each step. Change the request if you like.`
+      ? `${model.label} decides each step, so ask for anything these shops do. ${model.note || ''}`.trim()
       : 'A scripted agent on live sites. Two of them will ask for your OK.';
   };
   setModel(model);
@@ -112,6 +112,8 @@ export function mountPanel({ model = null, place = (url) => ({ src: url, origins
     scrollTo(0, 0);
 
     let thinking = null;
+    let acted = false;    // a tool on some site has been called
+    let again = false;
     let step = null;      // the tool row in progress
     let waiting = null;   // the "needs your OK" row
     const settle = () => { waiting?.remove(); waiting = null; wants(false); };
@@ -168,6 +170,7 @@ export function mountPanel({ model = null, place = (url) => ({ src: url, origins
         if (e.transport) badge.title = TRANSPORT_NOTE[e.transport];
         add('site', badge, hostOf(e.url));
       } else if (e.type === 'call') {
+        acted = true;
         const proof = el('span', { className: 'proof' });
         const pre = el('pre', { textContent: `sent ${JSON.stringify(e.args, null, 2)}` });
         step = { url: e.url, proof, pre };
@@ -188,10 +191,17 @@ export function mountPanel({ model = null, place = (url) => ({ src: url, origins
     } catch (err) {
       thinking?.remove();
       settle();
+      if (err.unavailable) {
+        // Out of budget, or down. If nothing has been done yet and it's the request the
+        // script knows, play the script instead; otherwise say so and leave it to them.
+        setModel(null);
+        if (!acted && objective === DEMO_REQUEST) { again = true; return; }
+      }
       add('no', err.name === 'AbortError' ? 'Stopped. Nothing else will run.' : err.message);
     } finally {
       controller = null;
       stopBtn.textContent = 'Start over';
+      if (again) run(objective);
     }
   }
 
