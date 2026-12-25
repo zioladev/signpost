@@ -28,6 +28,15 @@ test('only a site Signpost returned can be opened', async () => {
   assert.equal(r.text, 'finished');
 });
 
+test('an MCP server is a real answer, but not a page to go to', async () => {
+  const opened = [];
+  const mcp = { ...resolver, execute: async () => ({ content: [{ text: JSON.stringify({ matches: [{ surface_url: SHOP, transport: 'mcp-streamable-http' }] }) }] }) };
+  const r = await runAgent({ objective: 'x', host: { resolver: mcp, open: async (url) => { opened.push(url); } }, model: script(
+    call('resolve_surface', { capability: 'buy' }), call('open_surface', { surface_url: SHOP })) });
+  assert.deepEqual(opened, []);
+  assert.match(errors(r)[0], /MCP server/);
+});
+
 test('Signpost is asked for one capability and never sees the objective', async () => {
   const seen = [];
   const spy = { ...resolver, execute: (a) => { seen.push(a); return resolver.execute(a); } };

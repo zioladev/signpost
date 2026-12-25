@@ -80,7 +80,7 @@ const say = (v) => JSON.stringify(v);
 const ID = { tea: 'order_item', haircut: 'book_appointment', color: 'check_palette', weld: 'join_metal' };
 const tool = (name, inputSchema = { type: 'object', properties: { item: {}, quantity: {}, service: {}, date: {}, time: {}, palette: { enum: ['moss', 'clay'] }, hex: {} } }) => ({ name, inputSchema });
 async function sendHelper(objective, replies = {}) {
-  const asked = []; const calls = [];
+  const asked = []; const calls = []; const opened = [];
   const resolver = { name: 'resolve_surface', inputSchema: { properties: { capability: {} }, required: ['capability'] }, execute: async ({ capability }) => {
     asked.push(capability);
     const key = Object.keys(ID).find((k) => capability.includes(k));
@@ -88,9 +88,9 @@ async function sendHelper(objective, replies = {}) {
   } };
   const all = { read_catalog: { items: [{ id: 'x1', name: 'Coffee' }, { id: 'x2', name: 'Pot of tea' }] }, order_item: { placed: true, total: '$4', order_number: 'N1' },
     read_services: { services: [{ id: 's1', name: 'Haircut' }] }, find_available_appointment: { date: '2027-01-04', available_times: ['10:00'] }, book_appointment: { booked: false }, check_palette: { present: false }, ...replies };
-  const open = async (url) => ({ url, transport: replies.silent ? null : 'messages', tools: Object.keys(all).map((n) => tool(n)), call: async (name, args) => { calls.push([name, args]); return say(all[name]); } });
+  const open = async (url) => (opened.push(url), { url, transport: replies.silent ? null : 'messages', tools: Object.keys(all).map((n) => tool(n)), call: async (name, args) => { calls.push([name, args]); return say(all[name]); } });
   const r = await runAgent({ objective, model: helper({ pause: 0 }), host: { resolver, open } });
-  return { asked, calls, lines: r.text.split('\n') };
+  return { asked, calls, opened, lines: r.text.split('\n') };
 }
 
 test('the helper asks for one need at a time and reads its choices from the shop', async () => {
@@ -107,8 +107,8 @@ test('the helper asks for one need at a time and reads its choices from the shop
 test('the helper says what it made up, and what it doesn\'t know how to do', async () => {
   assert.match((await sendHelper('check a color')).lines[0], /^No color was given, so it tried one: FF0000/);
   const r = await sendHelper('weld a gate');
-  assert.deepEqual(r.calls, []);
-  assert.match(r.lines[0], /no routine for join_metal/);
+  assert.deepEqual([r.calls, r.opened], [[], []]); // and it doesn't set out for something it can't do
+  assert.match(r.lines[0], /weld\.example does that, but the helper has no routine/);
   assert.match((await sendHelper('order some tea', { silent: true })).lines[0], /didn't answer/);
 });
 

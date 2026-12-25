@@ -51,6 +51,7 @@ export async function runAgent({ objective, model, host, onEvent = () => {}, sig
   const system = systemPrompt(now);
   const transcript = [{ role: 'user', text: objective }];
   const offered = new Set(); // sites Signpost named in this run; nothing else can be opened
+  const servers = new Set(); // MCP servers it named: real answers, but not pages to go to
   let surface = null;
   let calls = 0;
 
@@ -60,13 +61,14 @@ export async function runAgent({ objective, model, host, onEvent = () => {}, sig
       onEvent({ type: 'ask', capability: args.capability });
       const text = (await host.resolver.execute(args)).content[0].text;
       const { matches } = JSON.parse(text);
-      for (const m of matches) offered.add(m.surface_url);
+      for (const m of matches) (m.transport === 'mcp-streamable-http' ? servers : offered).add(m.surface_url);
       onEvent({ type: 'answer', capability: args.capability, matches });
       return text;
     }
 
     if (name === OPEN_TOOL.name) {
       const { surface_url: url } = reconcileArgs(rawArgs, OPEN_TOOL.inputSchema);
+      if (servers.has(url)) throw new Error('that is an MCP server to connect to, not a site to open; this page can\'t connect to it');
       if (!offered.has(url)) throw new Error('only a surface_url that resolve_surface returned can be opened');
       onEvent({ type: 'opening', url });
       surface = await host.open(url, { signal });
