@@ -1,4 +1,4 @@
-// The live model behind the panel (Vercel Function). One request here is one step of
+// The live model behind the agent in travel.js (Vercel Function). One request here is one step of
 // agent.js: the page sends what has happened so far and the tools that exist right now, and
 // gets back the model's choice. Nothing is stored. The page runs the tools, never this.
 //
@@ -9,7 +9,7 @@
 //   - small requests, short answers, and a pace limit per visitor (best effort: it is kept
 //     in memory, so each server instance counts on its own)
 // The real cap is the project's AI Gateway budget. Past it the gateway answers 402, this
-// answers 503, and the page falls back to the scripted run.
+// answers 503, and the page sends the helper in steps.js instead.
 import { systemPrompt } from '../agent-prompt.mjs';
 
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';

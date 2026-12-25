@@ -4,7 +4,7 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://signpost.ziola.dev" }
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
       ]
     }
   ]

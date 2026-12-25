@@ -1,24 +1,22 @@
-// kit/consumers.js: who may show this provider in a frame and use its tools there.
+// kit/consumers.js: which site may use this provider's tools from the window that opened it.
 //
-// One list, three uses:
-//   - registerTool(..., { exposedTo })  native WebMCP, cross-origin exposure
-//   - the stand-in (kit/stand-in.js)    the same calls, for browsers without WebMCP
-//   - the authorize panel               an approval click counts only on this page itself
-//                                       or inside one of these origins
-//
-// Exact origins, no wildcards. The matching HTTP header is in ../vercel.json
-// (Content-Security-Policy: frame-ancestors), which is the browser-enforced half.
-export const CONSUMERS = ['https://signpost.ziola.dev'];
+// Used by kit/stand-in.js. Exact origins, no wildcards. Nobody may show a provider in a frame:
+// the header in ../vercel.json tells the browser so, and the authorize panel refuses there too.
+const LIVE = 'https://signpost.ziola.dev';
 
-export const isConsumer = (origin) => CONSUMERS.includes(origin);
+// A Vercel branch preview of a provider trusts the preview of Signpost from the same branch,
+// and nothing else. This can't match a live address.
+const PREVIEW = /^(?:deckhouse|chairandcomb|hexregistry)-(git-[a-z0-9-]+\.vercel\.app)$/;
 
-// True when some other site is showing this page in a frame. A framing page can lay
-// things over a button, so an approval click under a stranger is not an approval.
-export function framedByStranger(win = typeof window !== 'undefined' ? window : null) {
-  if (!win || win.top === win) return false;
-  const ancestors = win.location && win.location.ancestorOrigins;
-  if (!ancestors) return false; // not every browser has it; the CSP header covers those
-  return ![...ancestors].every((o) => o === win.location.origin || isConsumer(o));
+export function consumersFor(host = '') {
+  const preview = PREVIEW.exec(host);
+  return [preview ? `https://signpost-${preview[1]}` : LIVE];
 }
 
-export default { CONSUMERS, isConsumer, framedByStranger };
+export const CONSUMERS = consumersFor(typeof location !== 'undefined' ? location.host : '');
+export const isConsumer = (origin) => CONSUMERS.includes(origin);
+
+// A framing page can lay things over a button, so an approval click in a frame isn't one.
+export const isFramed = (win = typeof window !== 'undefined' ? window : null) => Boolean(win && win.top && win.top !== win);
+
+export default { CONSUMERS, consumersFor, isConsumer, isFramed };

@@ -12,7 +12,7 @@ resolve_surface({ capability })
 
 Signpost returns matching provider surfaces. It holds no journey state, session, route, cursor, history, or server-side plan.
 
-The reference implementation demonstrates this across three independent WebMCP providers, including consequential actions protected at each provider's own execution boundary. The home page lets a visitor ask the resolver themselves: four blank arms on a signpost, lettered only by what comes back.
+The reference implementation demonstrates this across three independent WebMCP providers, including consequential actions protected at each provider's own execution boundary. The home page lets a visitor ask the resolver themselves: four blank arms on a signpost, lettered only by what comes back. A visitor who has no agent can then send one from the page.
 
 A [ziola](https://ziola.dev) project.
 
@@ -142,11 +142,45 @@ If you type several needs at once, `asking.js` splits the sentence at its commas
 
 ### A provider's sign
 
-A declaration may carry an optional `sign`: a name, a Google font, three colors, one of three board shapes and an edge. `signs.js` checks it and draws the arm from it. It is decoration only. It plays no part in matching and isn't in what `resolve_surface` returns, and a provider without one gets plain lettering under its own address.
+A declaration may carry an optional `sign`: a name, a Google font, three colors, one of three board shapes, an edge, and which of four plain buildings stands at the end of its road. `signs.js` checks it and draws both from it. It is decoration only. It plays no part in matching and isn't in what `resolve_surface` returns, and a provider without one gets plain lettering under its own address.
 
-### Not connected yet
+### Going there
 
-`agent.js`, `live.js`, `api/agent.mjs` and `scripted.js` are an agent loop, a capped live model behind it, and a scripted stand-in. Nothing on the site uses them while it is being decided who travels once Signpost has answered. The endpoint stays off unless `AGENT_LIVE` is `on`, so nothing can be spent.
+Signpost points and stops. What happens next is a separate card on the page, and a separate program, `travel.js`. When the visitor presses its button it opens **one real browser window** beside Signpost and moves it from shop to shop, at each shop's own address. There are no frames. It asks `resolve_surface` again for each need as it goes, because Signpost didn't keep the last answers. A need nobody declared opens nothing. Orders and bookings wait for the visitor's OK on the shop's own page.
+
+Who goes depends on what is switched on, and the card says which:
+
+| | Who chooses the steps |
+|---|---|
+| **The helper**, `steps.js` | Nobody. It has a set routine for `order_item`, `book_appointment` and `check_palette`, and no AI. It knows no shop, and says so when it meets a capability it has no routine for |
+| **The agent**, `live.js` + `agent.js` | A live model, one step at a time, through `api/agent.mjs` |
+
+What is real either way: the resolver, the shops, their tool code, their approval and their execution gate.
+
+**The calls between the windows aren't WebMCP.** Browsers run WebMCP tools within one page and its frames, not from one window to another. So `visit.js` sends the calls as messages and `reference-providers/kit/stand-in.js` runs the shop's own tools with them. A shop answers only the window that opened it, and only if that window is showing Signpost.
+
+On a phone a second window would cover Signpost and may pause it, so nobody is sent. The names are links and the visitor goes themselves. They can look, but the shops' ordering and booking are tools for agents.
+
+To send something else, or nothing, change `travel.js`. The resolver and the asking don't depend on it.
+
+### The live model
+
+It is off until it is switched on, and the helper goes instead.
+
+1. In Vercel, open **AI Gateway > Budgets > Projects** and add a budget for the Signpost project. This is the cap.
+2. On that project, add the environment variable `AGENT_LIVE` with the value `on`, then redeploy.
+
+| Variable | Meaning |
+|---|---|
+| `AGENT_LIVE` | `on` turns the live model on. Anything else is off |
+| `AGENT_MODEL` | an AI Gateway model id. Default `anthropic/claude-haiku-5.5` |
+| `AI_GATEWAY_API_KEY` | only off Vercel. On Vercel the project's own identity is used, so there is no key to keep |
+
+When the budget is spent the gateway refuses, and the page says so. The budget is checked before each step, so the step that crosses it can finish. `api/agent.mjs` also limits request size, answer length and steps per visitor. The per-visitor count is held in memory, so treat it as a brake and the budget as the cap.
+
+### Trying a branch before it's live
+
+Each push gives all four sites a Vercel preview address, and `branch-preview.cjs` makes the four from one branch use each other: Signpost points at the shops' previews, and those shops answer that Signpost. No setting is needed. Open Signpost at its `signpost-git-<branch>` address. Vercel guards each address separately, so open each shop once first; the page gives the links. A live address never uses any of this.
 
 ### The compound request
 
@@ -171,11 +205,14 @@ An authorization waits up to 90 seconds, and the page offers a way to say no. Th
 | `index.html` + `signpost.css` | Signpost home page, `resolve_surface`, discovery instrumentation |
 | `asking.js` | what a visitor uses: one need at a time, one arm each, then dark |
 | `signs.js` | letters an arm from the sign a provider declared |
-| `agent.js` | not connected yet. An agent loop: owns the objective and sequence, knows no provider and no model |
+| `travel.js` | who goes after Signpost has pointed. Not part of the resolver |
+| `visit.js` | one real window, moved from site to site, and the calls that cross to it |
+| `steps.js` | the helper: a set routine, no AI |
+| `agent.js` | the loop of whoever travels: owns the objective and sequence, knows no provider and no model |
 | `agent-prompt.mjs` | what the agent is told, shared by the page and the endpoint |
 | `live.js` + `api/agent.mjs` | the live model: the page's half, and a narrow endpoint in front of AI Gateway |
-| `scripted.js` | the demo request and a scripted stand-in for the model |
-| `webmcp.js` | the one place Signpost touches WebMCP, and the consumer half of the stand-in |
+| `webmcp.js` | the one place Signpost touches WebMCP |
+| `branch-preview.cjs` | makes the four Vercel previews of one branch use each other |
 | `about.html` | static Signpost explainer |
 | `retrieve.js` | transparent lexical/fuzzy capability retrieval |
 | `api/declaration.js` | allowlist-guarded declaration proxy |
@@ -188,7 +225,8 @@ An authorization waits up to 90 seconds, and the page offers a way to say no. Th
 | `test-evidence.mjs` | evidence collector tests |
 | `test-nowhere.mjs` + `nowhere-probes.mjs` | what should be found, what should be nowhere, and what is still wrong |
 | `test-asking.mjs` | splitting a sentence, and signs that don't fit the form |
-| `test-agent.mjs` | agent loop, both transports and the live endpoint, against mocks |
+| `test-agent.mjs` | the agent loop and the live endpoint, against mocks |
+| `test-travel.mjs` | the window, the helper's routine and the branch previews, against mocks |
 | `reference-providers/` | reference providers, shared kit, vendored dependency, and tests |
 
 The root shell and each reference provider are deployed separately at their respective origins.

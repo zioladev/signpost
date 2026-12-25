@@ -44,7 +44,7 @@ export function emitEvidence(event) {
     localStorage.setItem(LS_KEY, JSON.stringify(cur.slice(-200)));
   } catch {}
   try { ship(JSON.stringify(record)); } catch {}
-  // (4) the page showing this provider, if it is on the list, so a person can watch what
+  // (4) the window that opened this one, if it is on the list, so a person can watch what
   // ran beside what the agent says. It is a display: nothing here reaches the agent.
   tellConsumer({ type: 'evidence', event: record });
 }

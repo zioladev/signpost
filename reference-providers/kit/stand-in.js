@@ -1,41 +1,40 @@
-// kit/stand-in.js: NOT WebMCP. A small stand-in for browsers that don't have it yet.
+// kit/stand-in.js: NOT WebMCP. A stand-in for the one thing WebMCP can't do yet.
 //
-// Native WebMCP lets a page list and run the tools of a framed site on another origin.
-// Where the browser can't, this passes the same two requests over postMessage, so the
-// provider's own tool code runs unchanged: same schemas, same execute(), same
-// authorization, same evidence. Only the transport differs, and the consumer is told
-// which one it got.
+// A page can't list or run the WebMCP tools of a page in another window. So where Signpost
+// opened this window, the same two requests cross as postMessage, and the provider's own tool
+// code runs unchanged: same schemas, same execute(), same authorization, same evidence.
 //
-//   consumer -> provider   call   { id, name, args }
-//   consumer -> provider   abort  { id }
-//   provider -> consumer   ready  { native, tools: [{ name, description, inputSchema, annotations }] }
-//   provider -> consumer   result { id, ok, result | error }
-//   provider -> consumer   evidence { event }   (display only; see kit/evidence.js)
+//   opener   -> provider   call   { id, name, args }
+//   opener   -> provider   abort  { id }
+//   provider -> opener     ready  { tools: [{ name, description, inputSchema, annotations }] }
+//   provider -> opener     result { id, ok, result | error }
+//   provider -> opener     evidence { event }   (display only; see kit/evidence.js)
 //
-// It answers only its parent window, and only when the parent's origin is on the list
-// in kit/consumers.js.
-import { CONSUMERS, isConsumer } from './consumers.js';
+// It answers only the window that opened this one, and only when that window is showing an
+// origin on the list in kit/consumers.js. In a frame it answers nobody.
+import { CONSUMERS, isConsumer, isFramed } from './consumers.js';
 
 export const CHANNEL = 'signpost-stand-in/1';
 
-const framed = () => typeof window !== 'undefined' && window.parent && window.parent !== window;
+const opener = () => (typeof window !== 'undefined' && !isFramed() ? window.opener || null : null);
 
-// The parent's origin can't be read from here, so each allowed origin is addressed by
-// name; the browser delivers the message only if the parent really is that origin.
+// The opener's origin can't be read from here, so each allowed origin is addressed by
+// name; the browser delivers the message only if the opener really is that origin.
 export function tellConsumer(message) {
-  if (!framed()) return;
+  const to = opener();
+  if (!to) return;
   for (const origin of CONSUMERS) {
-    try { window.parent.postMessage({ channel: CHANNEL, ...message }, origin); } catch {}
+    try { to.postMessage({ channel: CHANNEL, ...message }, origin); } catch {}
   }
 }
 
-export function serveStandIn(tools, { native = false } = {}) {
-  if (!framed()) return false;
+export function serveStandIn(tools) {
+  if (!opener()) return false;
   const byName = new Map(tools.map((t) => [t.name, t]));
   const running = new Map();
 
   window.addEventListener('message', async (event) => {
-    if (event.source !== window.parent || !isConsumer(event.origin)) return;
+    if (event.source !== opener() || !isConsumer(event.origin)) return;
     const msg = event.data;
     if (!msg || msg.channel !== CHANNEL) return;
 
@@ -62,7 +61,6 @@ export function serveStandIn(tools, { native = false } = {}) {
   function ready() {
     tellConsumer({
       type: 'ready',
-      native,
       tools: tools.map(({ name, description, inputSchema, annotations }) => ({ name, description, inputSchema, annotations })),
     });
   }

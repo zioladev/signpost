@@ -14,6 +14,7 @@
     "ink": "#fff4d9",
     "accent": "#ffc98f",
     "shape": "plank",
+    "front": "porch",
     "edge": {
       "style": "line",
       "colors": ["#f4e3c1"]

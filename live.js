@@ -1,5 +1,5 @@
 // live.js: plugs the endpoint in api/agent.mjs into agent.js as its model. Resolves to null
-// where no live model is switched on, and the panel stays with the script.
+// where no live model is switched on, and the helper in steps.js goes instead.
 export async function liveModel({ endpoint = '/api/agent', get = fetch } = {}) {
   try {
     const res = await get(endpoint);
@@ -7,8 +7,8 @@ export async function liveModel({ endpoint = '/api/agent', get = fetch } = {}) {
   } catch { return null; }
 
   return {
-    label: 'A live model',
-    note: 'Two shops will ask for your OK. What you type goes to the model, so nothing private.',
+    name: 'agent',
+    about: 'An AI agent can go for you, in one window beside this one. It splits the request itself, asks Signpost for one thing at a time and chooses every step. Anything it wants to order or book waits for your OK on the shop\'s own page. What you typed goes to the model.',
     create: () => async ({ transcript, tools, signal }) => {
       const res = await get(endpoint, {
         method: 'POST',
@@ -19,8 +19,8 @@ export async function liveModel({ endpoint = '/api/agent', get = fetch } = {}) {
       const reply = res?.ok ? await res.json().catch(() => null) : null;
       if (!reply) {
         throw Object.assign(new Error(res?.status === 429
-          ? 'That\'s a lot of runs in a short time, so the live model is resting. The scripted run still works.'
-          : 'The live model has stopped for now. The scripted run still works.'), { unavailable: true });
+          ? 'That\'s a lot of runs in a short time, so the agent is resting. The helper can still go.'
+          : 'The agent has stopped for now. The helper can still go.'), { unavailable: true });
       }
       return reply;
     },

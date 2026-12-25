@@ -20,14 +20,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .end{border-top:1px solid var(--line);font:400 13px/1.5 var(--mono);color:var(--faint)}
 
 /* ── At rest: a crossroads at night. The post is asleep until someone asks it something. ─ */
-.night{position:relative;background:#07080f;overflow:hidden;min-height:max(100vh,700px);display:flex;flex-direction:column}
+.night{--h:max(100vh,700px);position:relative;background:#06070c;overflow:hidden;min-height:var(--h);display:flex;flex-direction:column}
 .night>.bar{position:relative;z-index:3}
-.scene{position:absolute;inset:0;width:100%;height:100%}
-.home{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,520px);align-items:end;gap:0 clamp(20px,4vw,64px);padding:0 var(--pad)}
+.scene{position:absolute;inset:0 0 auto;width:100%;height:var(--h)}
+.home{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,520px);align-items:start;gap:0 clamp(20px,4vw,64px);padding:0 var(--pad)}
 .words{align-self:start;max-width:540px;padding:clamp(20px,9vh,96px) 0 60px}
 .home h1{margin:0;font:400 clamp(64px,9vw,124px)/.9 var(--serif);letter-spacing:-.02em}
 .home .sub{margin:12px 0 0;font:400 clamp(25px,2.9vw,38px)/1.1 var(--serif);color:var(--accent)}
-.post{display:block;width:100%;height:auto;max-height:82vh;overflow:visible}
+/* The post stands on the hill in the drawing, however long the column beside it gets. */
+.post{display:block;width:100%;height:calc(var(--h)*.82);margin-top:calc(var(--h)*.18 - 58px);overflow:visible}
 
 .ask{display:block;margin:clamp(26px,4.5vh,44px) 0 0;border:1px solid rgba(255,202,125,.3);border-radius:14px;background:rgba(9,10,18,.86);box-shadow:0 20px 60px -20px #000}
 .ask:focus-within{border-color:var(--accent)}
@@ -44,6 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .answers .need{color:var(--dim)}
 .answers .answer{font:400 21px/1.3 var(--serif)}
 .answers a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.answers .mini{display:none}
 .answers small{display:block;margin-top:3px;font:400 13px/1.3 var(--mono);color:var(--faint)}
 .after{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;min-height:36px;margin-top:14px}
 .after p{margin:0;max-width:44ch;font-size:14px;line-height:1.5;color:var(--dim)}
@@ -61,9 +63,35 @@ button{font:inherit;color:inherit;cursor:pointer}
 .arm .sign{opacity:0;transition:opacity .5s .15s}
 .arm.lettered .sign{opacity:1}
 .arm.lettered .bare,.arm.lettered .grain{opacity:0}
-.far{opacity:.16;transition:opacity 1.2s}
-.far .glow{opacity:.2;transition:opacity 1.2s}
-.far.lit,.far.lit .glow{opacity:1}
+.far,#car{opacity:0;transition:opacity .9s}
+.far.lit,#car.out{opacity:1}
+
+/* Whoever goes next. A card of its own, because it isn't Signpost. */
+.going{position:relative;margin-top:26px;padding:20px 22px;border-radius:14px;background:#efe6d6;color:#241c16}
+.going h2{margin:0;font:400 27px/1.15 var(--serif)}
+.going p{margin:10px 0 0;font-size:15px;line-height:1.5}
+.going p:empty{display:none}
+.going a{text-decoration:underline;text-underline-offset:3px;margin-right:8px}
+.going a:hover{color:#8a4510}
+.going .row{display:flex;gap:12px;margin-top:16px}
+.going .go{background:#241c16;color:#ffdca8}.going .go:hover{background:#3b2f26}
+.going .quiet{min-height:44px;border-color:#241c1666}.going .quiet:hover{border-color:#241c16}
+.going .fine{font-size:13px;color:#5d5046}
+#trip{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.45}
+#trip:not(:empty){margin-top:14px;border-top:1px solid #241c1633}
+#trip li{padding:7px 0 7px 14px}
+#trip .site{padding-left:0;padding-top:12px;font:400 21px/1.2 var(--serif)}
+#trip summary{cursor:pointer;font:500 14px/1.5 var(--mono)}
+#trip pre{margin:6px 0;padding:10px 12px;border-radius:8px;background:#241c1612;font:400 13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#trip .proof{display:block;font-size:13px;color:#5d5046}
+#trip .wait{margin:6px 0;padding:10px 14px;border-radius:9px;background:#ffcf8c;font-weight:700}
+#trip .wait .quiet{min-height:36px;margin-left:6px}
+#trip .done{padding-left:0;font-weight:700}
+#trip .no{color:#99301d}
+.going.home-again>p,.going.home-again .row{display:none}
+.going.home-again #trip{margin:0;border:0}
+.travelling #about,.travelling #first,.travelling .home .sub,.travelling .ask,.travelling .after{display:none}
+.travelling .home h1{font-size:clamp(44px,5vw,60px)}
 
 /* ── Send your own agent. ───────────────────────────────────────────────────────────── */
 .yours{border-top:1px solid var(--line)}
@@ -75,13 +103,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .copy code{font:400 14px/1.6 var(--mono);color:var(--dim)}
 
 @media (max-width:880px){
-  .scene{top:auto;bottom:0;height:640px}
+  .scene{height:640px;inset:auto 0 0}
+  .far,#car{display:none}
+  .answers .mini{display:block;float:right;width:52px;margin-left:10px}
   /* The post comes straight after the box here, so the arms turn where someone is looking. */
   .home{display:flex;flex-direction:column;align-items:stretch;padding-bottom:40px}
   .words{display:contents}
   .home h1{padding-top:24px}
-  .post{order:1;max-height:none;width:min(100%,350px);margin:26px auto 0}
-  .answers,.after{order:2;position:relative}
+  .post{order:1;height:auto;width:min(100%,350px);margin:26px auto 0}
+  .answers,.after,.going{order:2;position:relative}
   .answers{margin:0;padding:10px 18px 0;border-radius:14px 14px 0 0;background:rgba(9,10,18,.86)}
   .answers:empty{display:none}
   .after{margin:0;padding:14px 18px;border-radius:0 0 14px 14px}

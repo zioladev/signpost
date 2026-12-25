@@ -7,7 +7,7 @@
 // panel calls authority.authorize().
 import { authorizeFromGesture } from './authorize-gesture.js';
 import { PENDING_EVENT, AUTHORIZED_EVENT, CANCEL_EVENT, SETTLED_EVENT } from './authorize-events.js';
-import { framedByStranger } from './consumers.js';
+import { isFramed } from './consumers.js';
 
 // Snapshot the material terms placed on the event so the event-visible object is NOT
 // the same reference the candidate/execution path retains. A page-script listener that
@@ -86,7 +86,7 @@ export function mountAuthorizePanel({ authority, text = {} } = {}) {
   window.addEventListener(PENDING_EVENT, (e) => {
     pending = e.detail || {};
     termsEl.textContent = pending.display || JSON.stringify(pending.material_terms || {});
-    const stranger = framedByStranger();
+    const stranger = isFramed();
     statusEl.textContent = stranger ? 'Another site is showing this page, so it can\'t take your OK here. Open it in its own tab.' : '';
     btn.disabled = stranger;
     noBtn.disabled = false;
@@ -104,7 +104,7 @@ export function mountAuthorizePanel({ authority, text = {} } = {}) {
   });
 
   btn.addEventListener('click', async (event) => {
-    if (!pending || framedByStranger()) return;
+    if (!pending || isFramed()) return;
 
     const result = await authorizeFromGesture(event, {
       authority,

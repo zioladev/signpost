@@ -6,9 +6,8 @@
 // Every WebMCP name a provider depends on is in this file. The spec is still moving (the
 // 24 December 2026 draft moves modelContext to window.toolManager), so a rename lands here.
 //
-// `exposedTo` lets the listed origins see and run these tools when they show this page in
-// <iframe allow="tools">. Browsers without WebMCP get the stand-in instead.
-import { CONSUMERS } from './consumers.js';
+// An agent on this page finds the tools here. Signpost's own visitor drives this page from
+// another window, which WebMCP can't do yet, so it is answered by the stand-in.
 import { serveStandIn } from './stand-in.js';
 
 const usable = (c) => c && typeof c.registerTool === 'function';
@@ -33,14 +32,14 @@ export async function registerTools(tools, { onLog } = {}) {
 
   if (!mc || typeof mc.registerTool !== 'function') {
     if (onLog) onLog('webmcp_absent');
-    serveStandIn(tools, { native: false });
+    serveStandIn(tools);
     return { ok: false, available: !!mc, offered, count: 0 };
   }
 
   let count = 0, lastErr = '';
   for (const tool of tools) {
     try {
-      await mc.registerTool(tool, { exposedTo: CONSUMERS });
+      await mc.registerTool(tool);
       count += 1;
     } catch (err) {
       lastErr = (err && err.message) || String(err);
@@ -49,7 +48,7 @@ export async function registerTools(tools, { onLog } = {}) {
   }
 
   if (onLog) onLog('webmcp_present');
-  serveStandIn(tools, { native: count > 0 });
+  serveStandIn(tools);
   return {
     ok: count > 0,
     available: true,

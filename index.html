@@ -27,14 +27,16 @@
 <path d="M0 560C150 500 260 530 400 505S640 470 800 520 1050 545 1200 560H1600V900H0Z" fill="#1d1a36"/>
 <path d="M1130 556H1600V640H1130Z" fill="#1c2b4c"/><g stroke="#f0cfa0" stroke-width="2" opacity=".5"><path d="M1236 566h44"/><path d="M1254 566h15"/><path d="M1219 566h62"/><path d="M1482 573h53"/><path d="M1463 573h50"/><path d="M1446 573h23"/><path d="M1297 580h25"/><path d="M1258 580h27"/><path d="M1288 580h67"/><path d="M1280 587h32"/><path d="M1248 587h51"/><path d="M1231 587h22"/><path d="M1436 594h18"/><path d="M1249 594h34"/><path d="M1400 594h43"/><path d="M1418 601h46"/><path d="M1381 601h41"/><path d="M1307 601h52"/><path d="M1391 608h14"/><path d="M1524 608h58"/><path d="M1220 608h68"/></g>
 <path d="M0 600C220 560 420 575 640 572S1010 566 1180 574 1420 606 1600 602V900H0Z" fill="url(#land)"/>
-<g fill="#262842"><path d="M1040 900C1000 790 900 670 758 578H770C930 650 1110 770 1190 900Z"/><path d="M1060 900C1060 790 990 660 884 576H898C1040 660 1150 780 1210 900Z"/><path d="M1080 900C1160 770 1320 670 1494 606H1510C1390 690 1290 790 1260 900Z"/></g>
-<g fill="none" stroke="#e9b77c" stroke-opacity=".5" stroke-width="3" stroke-dasharray="16 16"><path d="M1112 895C1060 785 930 665 764 580"/><path d="M1134 895C1110 780 1020 665 891 578"/><path d="M1168 895C1230 775 1350 685 1500 608"/></g>
-<!-- Lights at the end of each road. Nothing says whose they are until someone asks. -->
-<g class="far"><circle class="glow" cx="1492" cy="602" r="70" fill="url(#warm)"/><circle cx="1492" cy="600" r="3.4" fill="#ffe2a6"/></g>
-<g class="far"><circle class="glow" cx="764" cy="576" r="70" fill="url(#warm)"/><circle cx="764" cy="574" r="3.4" fill="#ffe2a6"/></g>
-<g class="far"><circle class="glow" cx="1256" cy="590" r="70" fill="url(#warm)"/><circle cx="1256" cy="588" r="3.4" fill="#ffe2a6"/></g>
-<g class="far"><circle class="glow" cx="890" cy="574" r="70" fill="url(#warm)"/><circle cx="890" cy="572" r="3.4" fill="#ffe2a6"/></g>
-<path d="M0 760C200 720 380 770 560 800S820 850 940 900H0Z" fill="#06070c"/><path d="M1600 740C1480 760 1360 810 1260 900H1600Z" fill="#06070c"/>
+<g fill="#262842"><path d="M1040 900C1000 790 900 670 758 578H770C930 650 1110 770 1190 900Z"/><path d="M1060 900C1060 790 990 660 884 576H898C1040 660 1150 780 1210 900Z"/><path d="M1072 900C1130 785 1250 680 1372 594H1388C1284 690 1200 800 1184 900Z"/><path d="M1080 900C1160 770 1320 670 1460 600H1476C1375 690 1290 790 1260 900Z"/></g>
+<g fill="none" stroke="#e9b77c" stroke-opacity=".5" stroke-width="3" stroke-dasharray="16 16"><path class="lane" d="M1168 895C1230 775 1350 685 1467 601"/><path class="lane" d="M1134 895C1110 780 1020 665 891 578"/><path class="lane" d="M1140 895C1175 785 1285 680 1380 595"/><path class="lane" d="M1112 895C1060 785 930 665 764 580"/></g>
+<!-- Four empty plots, one at the end of each road. asking.js builds a shop on one only when an
+     answer names it, from what that shop declared. -->
+<g class="far" transform="translate(1472 606) scale(.6)"><ellipse class="glow" cy="-40" rx="130" ry="72" fill="url(#warm)"/><g class="front"></g></g>
+<g class="far" transform="translate(886 580) scale(.6)"><ellipse class="glow" cy="-40" rx="130" ry="72" fill="url(#warm)"/><g class="front"></g></g>
+<g class="far" transform="translate(1376 600) scale(.6)"><ellipse class="glow" cy="-40" rx="130" ry="72" fill="url(#warm)"/><g class="front"></g></g>
+<g class="far" transform="translate(760 582) scale(.6)"><ellipse class="glow" cy="-40" rx="130" ry="72" fill="url(#warm)"/><g class="front"></g></g>
+<g id="car"><circle r="46" fill="url(#warm)"/><circle cx="-7" r="4.5" fill="#fff3d0"/><circle cx="7" r="4.5" fill="#fff3d0"/></g>
+<path d="M0 760C200 720 380 770 560 800S820 850 940 900H0Z" fill="#06070c"/><path d="M1600 740C1480 760 1360 810 1260 900H1600Z" fill="#06070c"/><path d="M860 900C950 862 1050 846 1140 848S1310 872 1380 900Z" fill="#06070c"/>
 </svg>
 <header class="bar">
   <a class="mark" href="/">SIGNPOST</a>
@@ -52,6 +54,15 @@
     </form>
     <ol class="answers" id="answers" aria-live="polite"></ol>
     <div class="after"><p id="note" role="status"></p><button class="quiet" id="dark" type="button" hidden>Let it go dark</button></div>
+    <!-- Not Signpost: whoever goes where it pointed. See travel.js. -->
+    <section class="going" id="going" hidden aria-labelledby="going-title">
+      <h2 id="going-title">Signpost only points. Someone still has to go.</h2>
+      <p id="about"></p>
+      <p id="first"></p>
+      <ol id="trip" aria-live="polite"></ol>
+      <div class="row"><button class="go" id="send" type="button"></button><button class="quiet" id="stop" type="button" hidden>Stop</button></div>
+      <p class="fine" id="crossing"></p>
+    </section>
   </div>
   <!-- Four blank arms. asking.js letters them from what resolve_surface returns. The answers
        are also in the list above, so this drawing is hidden from screen readers. -->
@@ -98,6 +109,8 @@ import { buildIndex, resolve, toPublicContract, isProviderDeclaration } from './
 import { registerTool } from './webmcp.js';
 import { readSign } from './signs.js';
 import { mountAsking } from './asking.js';
+import { mountTravel } from './travel.js';
+import { liveModel } from './live.js';
 
 // The same deployment-configured source list also bounds the declaration proxy.
 // Only URLs are configured; meaning and transport are declared by the providers.
@@ -141,7 +154,7 @@ console.info('[SIGNPOST] tip: run __signpostLog() in this console to copy the fu
 async function loadDeclarations() {
   const sourceResponse = await fetch('/api/providers', { cache: 'no-store' });
   if (!sourceResponse.ok) throw new Error('Provider source list HTTP ' + sourceResponse.status);
-  const { declaration_urls: urls } = await sourceResponse.json();
+  const { declaration_urls: urls, preview } = await sourceResponse.json();
   if (!Array.isArray(urls) || !urls.every((url) => typeof url === 'string')) throw new Error('Malformed provider source list');
   const declarations = [];
   await Promise.all(urls.map(async (url) => {
@@ -158,16 +171,18 @@ async function loadDeclarations() {
       logEvent('declaration_load_failed', `${url} — ${(err && err.message) || err}`);
     }
   }));
-  return { declarations, total: urls.length };
+  return { declarations, total: urls.length, preview: preview === true };
 }
 
 // Register the tool immediately; execute() awaits the first index build.
 let INDEX = buildIndex([]);
 let SIGNS = new Map();             // surface_url → how that provider letters its name
 let HEALTH = { loaded: 0, total: 0 };
+let SIBLINGS = [];                 // set only on a Vercel branch preview
 let indexReadyResolve;
 const indexReady = new Promise((r) => { indexReadyResolve = r; });
-loadDeclarations().then(({ declarations, total }) => {
+loadDeclarations().then(({ declarations, total, preview }) => {
+  if (preview) SIBLINGS = declarations.map((d) => d.surface_url);
   INDEX = buildIndex(declarations);
   SIGNS = new Map(declarations.map((d) => [d.surface_url, readSign(d)]));
   HEALTH = { loaded: declarations.length, total };
@@ -232,13 +247,15 @@ try {
   logEvent('tool_register_failed', String((err && err.message) || err));
 }
 
-// ── What a visitor sees. One more caller of the tool above, given nothing an agent isn't
+// ── What a visitor sees. The asking is one more caller of the tool above, given nothing an agent isn't
 // except the lettering for the signs.
-mountAsking({
+const post = mountAsking({
   resolver: resolveSurface,
   signFor: (url) => SIGNS.get(url) || readSign({ surface_url: url }),
   health: () => HEALTH,
 });
+// Whoever goes afterwards is another caller, and not part of Signpost.
+mountTravel({ post, resolver: resolveSurface, live: liveModel(), siblings: () => SIBLINGS });
 document.getElementById('copy').addEventListener('click', async (e) => {
   const text = document.getElementById('copytext');
   try { await navigator.clipboard.writeText(text.textContent); e.target.textContent = 'Copied'; }

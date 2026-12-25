@@ -1,4 +1,4 @@
-// agent.js: the agent in the panel. It owns the objective, the split into parts, and the
+// agent.js: the loop of whoever travels. It owns the objective, the split into parts, and the
 // order. Signpost doesn't: all it ever receives from here is one capability at a time,
 // through the same resolve_surface any visiting agent would call.
 //
@@ -14,7 +14,7 @@ import { systemPrompt } from './agent-prompt.mjs';
 
 export { systemPrompt };
 
-const MAX_TURNS = 16;
+const MAX_TURNS = 24;
 const MAX_CALLS = 24;
 
 export const OPEN_TOOL = {

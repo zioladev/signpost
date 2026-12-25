@@ -30,8 +30,8 @@ For each consequential provider (`commerce`, `booking`):
 | Await/resume             | `kit/await-authorization.js`                  | `makeBrowserWaiter(...)`                           |
 | Mutation                 | `providers/<p>/provider.js`                   | `recordOrder(...)` / `recordBooking(...)`          |
 | Execution evidence       | `kit/evidence.js`                             | `emitEvidence(...)` via the gate                   |
-| Who may use the tools    | `kit/consumers.js`                            | `CONSUMERS`, `framedByStranger()`                  |
-| Without WebMCP           | `kit/stand-in.js`                             | `serveStandIn(...)`                                |
+| Who may use the tools    | `kit/consumers.js`                            | `CONSUMERS`, `isFramed()`                          |
+| From another window      | `kit/stand-in.js`                             | `serveStandIn(...)`                                |
 
 The read-only provider imports only `kit/webmcp.js`, which brings `kit/consumers.js` and `kit/stand-in.js` with it. It has no material-term mapping, provider-local authority, authorization UI, execution gate, mutation function, or execution-evidence path.
 
@@ -129,9 +129,9 @@ Hex Registry has no consequential execution path and emits no execution evidence
 | Path                                  | Role                                                                 |
 | ------------------------------------- | -------------------------------------------------------------------- |
 | `kit/webmcp.js`                       | shared WebMCP registration                                           |
-| `kit/consumers.js`                    | origins allowed to frame the provider and use its tools              |
-| `kit/stand-in.js`                     | postMessage stand-in for browsers without WebMCP; not WebMCP         |
-| `vercel.json`                         | `frame-ancestors`: only Signpost may frame a provider                |
+| `kit/consumers.js`                    | which Signpost may use the tools from the window that opened the page |
+| `kit/stand-in.js`                     | answers that window by message; not WebMCP                            |
+| `vercel.json`                         | `frame-ancestors`: nobody may show a provider in a frame              |
 | `kit/authority.js`                    | provider-local exact-term authority and single-use claim             |
 | `kit/execution-gate.js`               | execution gate and neutral `mayProceed` integration                  |
 | `kit/authorize-gesture.js`            | trusted browser-event check for authorization activation             |
