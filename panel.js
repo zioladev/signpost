@@ -72,7 +72,7 @@ export function mountPanel({ model = null, place = (url) => ({ src: url, origins
     if (!model) box.value = DEMO_REQUEST;
     $('#how').textContent = model
       ? `${model.label} decides each step, so ask for anything these shops do. ${model.note || ''}`.trim()
-      : 'A scripted agent on live sites. Two of them will ask for your OK.';
+      : '';
   };
   setModel(model);
 
@@ -107,7 +107,7 @@ export function mountPanel({ model = null, place = (url) => ({ src: url, origins
     document.body.classList.add('running', 'awake');
     $('.side').prepend(post);
     $('#said').textContent = objective;
-    $('#mode').textContent = model ? `${model.label} is choosing each step.` : 'Scripted choices, live sites.';
+    $('#mode').textContent = model ? `${model.label} is choosing each step.` : 'Scripted run';
     stopBtn.textContent = 'Stop';
     scrollTo(0, 0);
 

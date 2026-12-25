@@ -35,8 +35,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   font:400 19px/1.5 var(--sans);resize:none;outline:0}
 .ask textarea[readonly]{cursor:default}
 .ask .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 12px 12px 22px}
-.ask .how{font-size:14px;line-height:1.45;color:var(--dim)}
-.go{flex:none;min-height:48px;padding:0 26px;border:0;border-radius:9px;background:var(--accent);color:#1a0f05;font-weight:700}
+.ask .how:empty{display:none}
+.ask .how{margin-right:auto;font-size:14px;line-height:1.45;color:var(--dim)}
+.go{flex:none;margin-left:auto;min-height:48px;padding:0 26px;border:0;border-radius:9px;background:var(--accent);color:#1a0f05;font-weight:700}
 .go:hover{background:#ffc98a}
 
 /* Asleep, lit, and swinging round. `lit` = Signpost pointed here; `done` = finished there. */

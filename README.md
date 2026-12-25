@@ -14,7 +14,7 @@ Signpost returns matching provider surfaces. It holds no journey state, session,
 
 The reference implementation demonstrates this across three independent WebMCP providers, including consequential actions protected at each provider's own execution boundary. The home page has an agent panel built in, so a visitor can run one compound request across all three without bringing an agent.
 
-Built by [Ziola](https://ziola.dev).
+A [ziola](https://ziola.dev) project.
 
 > **Demo scope:** all orders and bookings are simulated. No payment is collected and no real reservation or transaction is created.
 
