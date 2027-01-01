@@ -1,3 +1,8 @@
+> **This is Signpost as submitted to the WebMCP Challenge on September 1, 2026.**
+> The submitted version is the tag [`webmcp-challenge-2026`](../../releases/tag/webmcp-challenge-2026) (commit `d5e2f6c`). This note is the only change since.
+>
+> Later work lives in [zioladev/signpost-agent](https://github.com/zioladev/signpost-agent). The live site at signpost.ziola.dev now runs that version, so it won't match this code.
+
 # Signpost
 
 **A stateless capability resolver for WebMCP.**
